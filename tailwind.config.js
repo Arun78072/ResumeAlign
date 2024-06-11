@@ -12,6 +12,13 @@ module.exports = {
         "gradient-conic":
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
+      colors: {
+        custom1: "#F8F8F8",
+        custom2: "#F2F0F2",
+      },
+      fontFamily: {
+        'poppins' : 'Poppins'
+      },
     },
   },
   plugins: [],
