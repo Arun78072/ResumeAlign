@@ -1,6 +1,9 @@
 import { CiFilter } from "react-icons/ci";
 import { useRouter } from 'next/router';
+import { useEffect, useState } from "react";
 export default function MySparks() {
+
+  const [posts, setPosts] = useState([]);
     const router = useRouter();
   const data = [
     { id: 1, title: "Spark 1", votes: "120", comments: "3", views: "3" },
@@ -9,6 +12,32 @@ export default function MySparks() {
     { id: 4, title: "Spark 4", votes: "120", comments: "3", views: "3" },
     { id: 5, title: "Spark 5", votes: "120", comments: "3", views: "3" },
   ];
+
+  const getPosts = async() =>{
+    try {
+      const res = await fetch("http://localhost:3000/api/post", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      // if (!res.ok) {
+      //   throw new Error(`HTTP error! Status: ${res.status}`);
+      // }
+
+      const data = await res.json();
+      console.log("GET =========> ", data.data);
+      setPosts(data.data); 
+    } catch (e) {
+      console.log("Error fetching posts:", e);
+    }
+  }
+
+  
+  useEffect(()=>{
+    getPosts()
+  },[])
 
   return (
     <main>
@@ -40,14 +69,22 @@ export default function MySparks() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((row) => (
+                {posts.map((row) => (
+                  <tr key={row.id} className="border-b">
+                    <td className="text-left py-2 px-4">{row.title}</td>
+                    <td className="text-left py-2 px-4">{row?.votes || 0} </td>
+                    <td className="text-left py-2 px-4">{row?.comments || 0}</td>
+                    <td className="text-left py-2 px-4">{row?.views || 0}</td>
+                  </tr>
+                ))}
+                {/* {data.map((row) => (
                   <tr key={row.id} className="border-b">
                     <td className="text-left py-2 px-4">{row.title}</td>
                     <td className="text-left py-2 px-4">{row.votes}</td>
                     <td className="text-left py-2 px-4">{row.comments}</td>
                     <td className="text-left py-2 px-4">{row.views}</td>
                   </tr>
-                ))}
+                ))} */}
               </tbody>
             </table>
           </div>
