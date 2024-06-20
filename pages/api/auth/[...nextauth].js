@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth'
+import connectMongoDB from "@/lib/mongodb";
 import GoogleProvider from 'next-auth/providers/google'
-import { getCollection } from '../../../lib/mongodb'
-import { serialize } from 'cookie'
+import User from '@/models/user'
 
 export const authOptions = {
   providers: [
@@ -25,21 +25,19 @@ export const authOptions = {
   },
   callbacks: {
     async signIn({ user }) {
-      // Connect to the database
+      console.log('callbacksuser ====>',user)
       try {
-        const collection = await getCollection('users');
-        const existingUser = await collection.findOne({ email: user.email });
+        await connectMongoDB();
+        const existingUser = await User.findOne({ email: user.email });
         if (!existingUser) {
-          await collection.insertOne({user,token:''});
+          await User.create({...user});
         }
-        console.log(existingUser)
       } catch (e) {
         console.log(e)
       }
       return true
     },
     async jwt({ token, user }) {
-      // Persist the user ID to the token right after signin
       if (user) {
         token.id = user.id;
       }

@@ -538,8 +538,8 @@ export default function Home() {
                 Subscribe for more
               </div>
               <div className="text-md text-gray-400 lg:w-96 lg:text-xl">
-                Don't miss the opportunity to delve deeper into the subjects you
-                care about.
+               {` Don't miss the opportunity to delve deeper into the subjects you
+                care about.`}
               </div>
               <div>
                 <button className="font-medium text-sm border rounded-3xl text-white bg-black py-2.5 px-3.5 hover:bg-gray-800 lg:text-medium">

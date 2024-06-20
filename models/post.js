@@ -1,22 +1,20 @@
-import mongoose from "mongoose";
 
-const postSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
-  },
-  category: {
-    type: String,
-    required: true,
-  },
-  description: {
-    type: String,
-  },
-  image: {
-    type: String,
-  },
-});
 
-const Post = mongoose.models.Post || mongoose.model("Post", postSchema);
+
+import mongoose, { Schema } from "mongoose";
+
+const postSchema = new Schema(
+  {
+    title: String,
+    description: String,
+    category: String,
+    userId: String,
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Post = mongoose.models.Post ||  mongoose.model("Post", postSchema);
 
 export default Post;
