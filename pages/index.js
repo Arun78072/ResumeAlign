@@ -25,13 +25,13 @@ export default function Home() {
           {/* Hero image */}
           <div>
             <Image
-              src="/assets/8300697189feeb4e0a2ebfc6074be8c9.png"
+              src="/spark/assets/8300697189feeb4e0a2ebfc6074be8c9.png"
               alt="Being with nature"
               width={445}
               height={374}
               className="object-cover h-full w-[445px] hidden lg:block"
             />
-            {/* <img className="object-cover h-full w-[445px] hidden lg:block" src="assets/8300697189feeb4e0a2ebfc6074be8c9.png" alt="Being with nature." /> */}
+            {/* <img className="object-cover h-full w-[445px] hidden lg:block" src="/spark/assets/8300697189feeb4e0a2ebfc6074be8c9.png" alt="Being with nature." /> */}
           </div>
         </div>
       </section>
@@ -69,10 +69,12 @@ export default function Home() {
             <div className="grid gap-2.5 w-80 h-[579px]">
               {/* Image */}
               <div className="">
-                <img
-                  className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"
+                <Image
+                  src="/spark/assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"
                   alt="woman portrait"
+                  width={308}
+                  height={374}
+                  className="object-cover w-[308px] h-[374px] rounded-xl"
                 />
               </div>
               {/* Tag */}
@@ -109,7 +111,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/bd8363db9370588124261a790c64b4ef.png"
+                  src="/spark/assets/bd8363db9370588124261a790c64b4ef.png"
                   alt="woman portrait"
                 />
               </div>
@@ -119,7 +121,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Exploring within: The quest for self- discovery{" "}
@@ -133,7 +135,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/85b7e887ae3f58196304869664939482.png"
+                  src="/spark/assets/85b7e887ae3f58196304869664939482.png"
                   alt="woman portrait"
                 />
               </div>
@@ -143,7 +145,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Journey to self-understanding: embracing yourself
@@ -188,7 +190,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/507818cf581b7a8038aa0fe2b1c685d9.png"
+                  src="/spark/assets/507818cf581b7a8038aa0fe2b1c685d9.png"
                   alt="woman portrait"
                 />
               </div>
@@ -212,7 +214,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Mastering productivity: unleash your full efficiency potential
@@ -226,7 +228,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/dd50b9f8474f049297b8af354d159c27.png"
+                  src="/spark/assets/dd50b9f8474f049297b8af354d159c27.png"
                   alt="woman portrait"
                 />
               </div>
@@ -236,7 +238,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 The art of getting things done: A guide to boosting productivity
@@ -250,7 +252,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/4c52a07fb6b3203f26a985b72a4df16b.png"
+                  src="/spark/assets/4c52a07fb6b3203f26a985b72a4df16b.png"
                   alt="woman portrait"
                 />
               </div>
@@ -260,7 +262,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Productivity unleashed: strategies for achieving more in less
@@ -308,7 +310,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/b5bb5056d08fe1118f64d9fa2073396a.png"
+                  src="/spark/assets/b5bb5056d08fe1118f64d9fa2073396a.png"
                   alt="woman portrait"
                 />
               </div>
@@ -332,7 +334,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Harmonizing work and life: strategies for a fulfilling balance
@@ -346,7 +348,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
+                  src="/spark/assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
                   alt="woman portrait"
                 />
               </div>
@@ -356,7 +358,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Thriving in equilibrium: navigating the work-life balance
@@ -370,7 +372,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/f54bd4703606394aa1bc0af59ce806cb.png"
+                  src="/spark/assets/f54bd4703606394aa1bc0af59ce806cb.png"
                   alt="woman portrait"
                 />
               </div>
@@ -380,7 +382,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Balancing act: crafting a life of achievement and well-being
@@ -394,7 +396,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="assets/cc05ecde04dcfba9361ea321a661737e.png"
+                  src="/spark/assets/cc05ecde04dcfba9361ea321a661737e.png"
                   alt="woman portrait"
                 />
               </div>
@@ -404,7 +406,7 @@ export default function Home() {
               </div>
               {/* Heading */}
               <Link
-               href="/this-is-the-dummy-blog-page"
+                href="/this-is-the-dummy-blog-page"
                 className="text-2xl h-28 hover:text-gray-400 duration-200"
               >
                 Balancing act: crafting a life of achievement and well-being
@@ -429,7 +431,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="assets/b5bb5056d08fe1118f64d9fa2073396a.png"
+                  src="/spark/assets/b5bb5056d08fe1118f64d9fa2073396a.png"
                   alt=""
                 />
               </div>
@@ -439,7 +441,7 @@ export default function Home() {
                   Work-life balance
                 </div>
                 <Link
-                 href="/this-is-the-dummy-blog-page"
+                  href="/this-is-the-dummy-blog-page"
                   className="font-medium hover:text-gray-400 duration-200 w-48"
                 >
                   Harmonizing work and life: strategies for a fulfilling balance
@@ -453,7 +455,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="assets/dd50b9f8474f049297b8af354d159c27.png"
+                  src="/spark/assets/dd50b9f8474f049297b8af354d159c27.png"
                   alt=""
                 />
               </div>
@@ -463,7 +465,7 @@ export default function Home() {
                   Productivity
                 </div>
                 <Link
-                 href="/this-is-the-dummy-blog-page"
+                  href="/this-is-the-dummy-blog-page"
                   className="font-medium hover:text-gray-400 duration-200 w-48"
                 >
                   The art of getting things done: A guide to boosting
@@ -481,7 +483,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="assets/85b7e887ae3f58196304869664939482.png"
+                  src="/spark/assets/85b7e887ae3f58196304869664939482.png"
                   alt=""
                 />
               </div>
@@ -491,7 +493,7 @@ export default function Home() {
                   Self-improvement
                 </div>
                 <Link
-                 href="/this-is-the-dummy-blog-page"
+                  href="/this-is-the-dummy-blog-page"
                   className="font-medium hover:text-gray-400 duration-200 w-48"
                 >
                   Journey to self-understanding: embracing yourself
@@ -507,7 +509,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
+                  src="/spark/assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
                   alt=""
                 />
               </div>
@@ -517,7 +519,7 @@ export default function Home() {
                   Work-life balance
                 </div>
                 <Link
-                 href="/this-is-the-dummy-blog-page"
+                  href="/this-is-the-dummy-blog-page"
                   className="font-medium hover:text-gray-400 duration-200 w-48"
                 >
                   Thriving in equilibrium: navigating the work-life balance
@@ -538,7 +540,7 @@ export default function Home() {
                 Subscribe for more
               </div>
               <div className="text-md text-gray-400 lg:w-96 lg:text-xl">
-               {` Don't miss the opportunity to delve deeper into the subjects you
+                {` Don't miss the opportunity to delve deeper into the subjects you
                 care about.`}
               </div>
               <div>
@@ -551,7 +553,7 @@ export default function Home() {
             <div>
               <img
                 className="hidden flex 2-[506px] h-[318px] object-cover lg:flex"
-                src="assets/0008e29291bcbe9e7f44dd8b802451e6.png"
+                src="/spark/assets/0008e29291bcbe9e7f44dd8b802451e6.png"
                 alt="indoor pool "
               />
             </div>

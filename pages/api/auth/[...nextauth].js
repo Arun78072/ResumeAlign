@@ -25,7 +25,6 @@ export const authOptions = {
   },
   callbacks: {
     async signIn({ user }) {
-      console.log('callbacksuser ====>',user)
       try {
         await connectMongoDB();
         const existingUser = await User.findOne({ email: user.email });
@@ -52,7 +51,7 @@ export const authOptions = {
     },
   },
   pages: {
-    error: '/access-denied', // Use the custom error page
+    error: '/access-denied', 
   },
 }
 

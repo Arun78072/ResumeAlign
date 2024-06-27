@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
+import { baseUrl } from "@/utils";
 
 export default function AddBlog() {
   const { data: session } = useSession();
@@ -24,7 +25,7 @@ export default function AddBlog() {
       // data.append("image", formData.image);
 
       console.log("data ========>", session?.user?.id);
-      const res = await fetch("http://localhost:3000/api/post", {
+      const res = await fetch(`${baseUrl}/api/post`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -43,6 +44,11 @@ export default function AddBlog() {
       console.log("Error Submit blog ", e);
     }
   };
+
+
+  
+  console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
+
 
   return (
     <main>

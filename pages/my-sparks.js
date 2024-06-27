@@ -1,6 +1,7 @@
 import { CiFilter } from "react-icons/ci";
 import { useRouter } from 'next/router';
 import { useEffect, useState } from "react";
+import { baseUrl } from "@/utils";
 export default function MySparks() {
 
   const [posts, setPosts] = useState([]);
@@ -15,7 +16,7 @@ export default function MySparks() {
 
   const getPosts = async() =>{
     try {
-      const res = await fetch("http://localhost:3000/api/post", {
+      const res = await fetch(baseUrl+"/api/post", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -38,6 +39,7 @@ export default function MySparks() {
   useEffect(()=>{
     getPosts()
   },[])
+
 
   return (
     <main>
