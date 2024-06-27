@@ -1,9 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // basePath: '/spark', 
-  // images: {
-  //   path: '/spark/_next/image',
+  // async rewrites() {
+  //   return [
+  //     {
+  //       source: "/api/:path*",
+  //       destination: "https://spark.sdnaprod.com/:path*",
+  //     },
+  //   ];
   // },
 };
 

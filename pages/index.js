@@ -25,13 +25,12 @@ export default function Home() {
           {/* Hero image */}
           <div>
             <Image
-              src="/spark/assets/8300697189feeb4e0a2ebfc6074be8c9.png"
+              src="/assets/8300697189feeb4e0a2ebfc6074be8c9.png"
               alt="Being with nature"
               width={445}
               height={374}
               className="object-cover h-full w-[445px] hidden lg:block"
             />
-            {/* <img className="object-cover h-full w-[445px] hidden lg:block" src="/spark/assets/8300697189feeb4e0a2ebfc6074be8c9.png" alt="Being with nature." /> */}
           </div>
         </div>
       </section>
@@ -70,7 +69,7 @@ export default function Home() {
               {/* Image */}
               <div className="">
                 <Image
-                  src="/spark/assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"
+                  src="/assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"
                   alt="woman portrait"
                   width={308}
                   height={374}
@@ -109,10 +108,12 @@ export default function Home() {
             <div className="grid gap-2.5 w-80 h-[579px]">
               {/* Image */}
               <div className="">
-                <img
+                <Image
+                  src="/assets/bd8363db9370588124261a790c64b4ef.png"
+                  alt="Being with nature"
+                  width={308}
+                  height={374}
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/bd8363db9370588124261a790c64b4ef.png"
-                  alt="woman portrait"
                 />
               </div>
               {/* Tag */}
@@ -135,8 +136,16 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/85b7e887ae3f58196304869664939482.png"
+                  src="/assets/85b7e887ae3f58196304869664939482.png"
                   alt="woman portrait"
+                />
+
+                <Image
+                  src="/assets/bd8363db9370588124261a790c64b4ef.png"
+                  alt="Being with nature"
+                  width={308}
+                  height={374}
+                  className="object-cover w-[308px] h-[374px] rounded-xl"
                 />
               </div>
               {/* Tag */}
@@ -190,7 +199,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/507818cf581b7a8038aa0fe2b1c685d9.png"
+                  src="/assets/507818cf581b7a8038aa0fe2b1c685d9.png"
                   alt="woman portrait"
                 />
               </div>
@@ -228,7 +237,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/dd50b9f8474f049297b8af354d159c27.png"
+                  src="/assets/dd50b9f8474f049297b8af354d159c27.png"
                   alt="woman portrait"
                 />
               </div>
@@ -252,7 +261,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/4c52a07fb6b3203f26a985b72a4df16b.png"
+                  src="/assets/4c52a07fb6b3203f26a985b72a4df16b.png"
                   alt="woman portrait"
                 />
               </div>
@@ -310,7 +319,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/b5bb5056d08fe1118f64d9fa2073396a.png"
+                  src="/assets/b5bb5056d08fe1118f64d9fa2073396a.png"
                   alt="woman portrait"
                 />
               </div>
@@ -348,7 +357,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
+                  src="/assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
                   alt="woman portrait"
                 />
               </div>
@@ -372,7 +381,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/f54bd4703606394aa1bc0af59ce806cb.png"
+                  src="/assets/f54bd4703606394aa1bc0af59ce806cb.png"
                   alt="woman portrait"
                 />
               </div>
@@ -396,7 +405,7 @@ export default function Home() {
               <div className="">
                 <img
                   className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/spark/assets/cc05ecde04dcfba9361ea321a661737e.png"
+                  src="/assets/cc05ecde04dcfba9361ea321a661737e.png"
                   alt="woman portrait"
                 />
               </div>
@@ -431,7 +440,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="/spark/assets/b5bb5056d08fe1118f64d9fa2073396a.png"
+                  src="/assets/b5bb5056d08fe1118f64d9fa2073396a.png"
                   alt=""
                 />
               </div>
@@ -455,7 +464,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="/spark/assets/dd50b9f8474f049297b8af354d159c27.png"
+                  src="/assets/dd50b9f8474f049297b8af354d159c27.png"
                   alt=""
                 />
               </div>
@@ -483,7 +492,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="/spark/assets/85b7e887ae3f58196304869664939482.png"
+                  src="/assets/85b7e887ae3f58196304869664939482.png"
                   alt=""
                 />
               </div>
@@ -509,7 +518,7 @@ export default function Home() {
               <div>
                 <img
                   className="w-[297px] h-[170px] object-cover rounded-xl"
-                  src="/spark/assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
+                  src="/assets/5ecbb1ef866851d709a6c925ac05e9d6.png"
                   alt=""
                 />
               </div>
@@ -553,7 +562,7 @@ export default function Home() {
             <div>
               <img
                 className="hidden flex 2-[506px] h-[318px] object-cover lg:flex"
-                src="/spark/assets/0008e29291bcbe9e7f44dd8b802451e6.png"
+                src="/assets/0008e29291bcbe9e7f44dd8b802451e6.png"
                 alt="indoor pool "
               />
             </div>
