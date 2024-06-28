@@ -1,2 +1,2 @@
-export const baseUrl = 'http://localhost:3000'
-// export const baseUrl = 'https://spark.sdnaprod.com'
+// export const baseUrl = 'http://localhost:3000'
+export const baseUrl = 'https://spark.sdnaprod.com'
