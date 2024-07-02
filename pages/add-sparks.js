@@ -1,54 +1,45 @@
 import axios from "axios";
 import { useState } from "react";
-import { useSession } from "next-auth/react";
 import { baseUrl } from "@/utils";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 export default function AddBlog() {
-  const { data: session } = useSession();
-
-  const [newTitle, setNewTitle] = useState("title");
-  const [newDescription, setNewDescription] = useState("description");
-
   const [formData, setFormData] = useState({
     title: "",
     category: "",
     description: "",
-    // image: "",
+    image: "",
   });
+  const router = useRouter();
 
   const SubmitBlog = async () => {
     try {
-      // const data = new FormData();
-      // data.append("title", formData.title);
-      // data.append("category", formData.category);
-      // data.append("description", formData.description);
-      // data.append("image", formData.image);
-
-      console.log("data ========>", session?.user?.id);
-      const res = await fetch(`${baseUrl}/api/post`, {
-        method: "POST",
+      const response = await axios.post(`${baseUrl}/api/post`, {
+        title: formData.title,
+        description: formData.description,
+        category: formData.category,
+        image: formData.image,
+      }, {
         headers: {
-          "Content-type": "application/json",
-          Authorization: `Bearer token`
+          "Content-Type": "application/json",
+          // Authorization: `Bearer token`,
         },
-        body: JSON.stringify({
-          title: formData.title,
-          description: formData.description,
-          category: formData.category,
-          userId: session?.user?.id,
-        }),
       });
-
-      console.log("res", res);
+  
+      if (response.status === 201) {
+        toast.success("Successfully create New Spark");
+        router.push("/my-sparks"); 
+      } else {
+        console.error("Failed to create post:", response.statusText);
+        toast.error('Something Went Wrong')
+      }
+      
     } catch (e) {
       console.log("Error Submit blog ", e);
     }
   };
-
-
   
-  console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
-
 
   return (
     <main>
@@ -56,7 +47,7 @@ export default function AddBlog() {
         <div className="max-w-screen-lg mx-auto">
           <h1 className="font-semibold ml-6 text-3xl">Create / Edit Spark</h1>
           <div className="flex flex-col md:flex-row gap-6 p-5">
-            <div className="relative p-[40px] w-full md:w-[308px] h-[374px] pt-10 pb-10 pl-5 pr-5 rounded-xl border-2 border-dashed border-[#000] bg-[#e5e7eb] overflow-hidden">
+            {/* <div className="relative p-[40px] w-full md:w-[308px] h-[374px] pt-10 pb-10 pl-5 pr-5 rounded-xl border-2 border-dashed border-[#000] bg-[#e5e7eb] overflow-hidden">
               <input
                 type="file"
                 accept="image/jpeg, image/jpg, image/png"
@@ -74,7 +65,7 @@ export default function AddBlog() {
                   className="absolute h-full w-full left-0 top-0 object-cover"
                 />
               )}
-            </div>
+            </div> */}
             <div className="flex flex-col" style={{ flex: 1 }}>
               <div>
                 <label className="block">Select Category</label>
@@ -101,6 +92,18 @@ export default function AddBlog() {
                   }
                   className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
                   placeholder="Give your spark a title"
+                />
+              </div>
+              <div>
+                <label>Image Link</label>
+                <input
+                  type="text"
+                  value={formData.image}
+                  onChange={(e) =>
+                    setFormData({ ...formData, image: e.target.value })
+                  }
+                  className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                  placeholder="Paste a link to your spark featured image"
                 />
               </div>
               <div>
