@@ -1,12 +1,17 @@
 import connectMongoDB from "@/lib/mongodb";
 import Post from "@/models/post";
 import { getToken } from "next-auth/jwt";
+import checkAuth from '../middleware/checkAuth';
+
 
 export default async function handler(req, res) {
+  await checkAuth(req, res);
+
   if (req.method === "POST") {
     try {
       await connectMongoDB();
-      const { title, description, category, userId } = req.body;
+      const { title, description, category } = req.body;
+      const userId = req.user.id;
       const newTopic = await Post.create({
         title,
         description,
@@ -23,11 +28,10 @@ export default async function handler(req, res) {
     }
   } else if (req.method === "GET") {
     try {
-      const token = await getToken({ req });
-      console.log("Server side token: ", token);
-
       await connectMongoDB();
-      const posts = await Post.find();
+      const posts = await Post.find({
+        userId: req.user.id,
+      });
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",

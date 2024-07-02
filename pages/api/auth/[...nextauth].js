@@ -11,17 +11,11 @@ export const authOptions = {
     }),
     // ...add more providers here
   ],
-  secret: process.env.NEXT_PUBLIC_SECRET,
-  cookies: {
-    sessionToken: {
-      name: `next-auth.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 3 * 24 * 60 * 60, // 3 days
-      },
-    },
+  session: {
+    jwt: true,
+  },
+  jwt: {
+    secret: process.env.JWT_SECRET,
   },
   callbacks: {
     async signIn({ user }) {
@@ -43,10 +37,9 @@ export const authOptions = {
       return token;
     },
     async session({ session, token }) {
-      // Add user ID to session
-      if (token) {
-        session.user.id = token.id;
-      }
+      console.log('token >>>>', token.sub);
+      console.log('session >>>>', session);
+      session.user.id = token.sub;
       return session;
     },
   },
