@@ -32,17 +32,45 @@ export default function Post() {
       console.log("Error fetching posts:", e);
       setLoading(false);
       toast.error("Something went wrong");
-      router.push("/my-sparks"); 
+      router.push("/my-sparks");
+    }
+  };
+
+  const postAction = async (type, id, value) => {
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post`,
+        {
+          type,
+          id,
+          value,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.status == 200) {
+        setPostData({ ...postData, isLiked: !postData.isLiked });
+        setLoading(false);
+      } else {
+        toast.error("Something went wrong");
+        setLoading(false);
+      }
+    } catch (e) {
+      setLoading(false);
+      toast.error("Something went wrong");
     }
   };
 
   useEffect(() => {
     if (slug) {
-      setLoading(true);
       getBlogDetails(slug);
     }
   }, [slug]);
-  console.log("postData ==========> ", postData);
+
+  console.log("postData ============>", postData);
   return (
     <main>
       <Loader loading={loading} />
@@ -61,12 +89,23 @@ export default function Post() {
               <h4 className="mr-auto">{postData?.user?.name}</h4>
 
               <span className="flex items-center gap-2">
-                <BiLike />
-                {postData?.like}
+                <button
+                  className={
+                    postData.isLiked
+                      ? "cursor-pointer text-blue-900"
+                      : "cursor-pointer "
+                  }
+                  onClick={() => {
+                    postAction("Like", postData._id, !postData.isLiked);
+                  }}
+                >
+                  <BiLike />
+                </button>
+                {postData?.likeCount}
               </span>
               <span className="flex items-center gap-2">
                 {" "}
-                <BiDislike /> {postData?.disLike}
+                <BiDislike /> {postData?.disLikeCount}
               </span>
               <span className="flex items-center gap-2">
                 {" "}

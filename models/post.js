@@ -6,9 +6,11 @@ const postSchema = new mongoose.Schema(
     description: String,
     category: String,
     userId: String,
-    like: { type: String, default: "0" }, // Set default value for like
-    disLike: { type: String, default: "0" }, // Set default value for disLike
-    tip: { type: String, default: "0" }, // Set default value for tip
+    likeCount: { type: String, default: "0" },
+    isLiked: { type: Boolean, default: false },
+    isDisliked: { type: Boolean, default: false },
+    disLikeCount: { type: String, default: "0" },
+    tip: { type: String, default: "0" },
     image: String,
   },
   {

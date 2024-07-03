@@ -1,9 +1,45 @@
+import Loader from "@/components/Loader";
+import { baseUrl, formateDate } from "@/utils";
+import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 export default function Home() {
+  const [postData, setPostData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const getAllPosts = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`${baseUrl}/api/post?sparkId=All`, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (response.status == 200) {
+        const data = response.data;
+        setPostData(data.data);
+        setLoading(false);
+      } else {
+        toast.error("Something went wrong");
+        setLoading(false);
+      }
+    } catch (e) {
+      console.log("Error fetching posts:", e);
+      setLoading(false);
+      toast.error("Something went wrong");
+    }
+  };
+  useEffect(() => {
+    getAllPosts();
+  }, []);
+
+  console.log("postData ====== > ", postData);
   return (
     <main>
+      <Loader loading={loading} />
       {/*  Hero */}
       <section className="w-full">
         <div className="max-w-screen-lg flex-1 flex justify-center h-[470px] mx-auto lg:h-[700px] lg:items-center">
@@ -34,6 +70,177 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ======================  Dynamic section ================== */}
+      <section className="w-full">
+        <div className="max-w-screen-lg mx-auto mt-8">
+          {/* Topic */}
+          <div className="flex justify-center items-center lg:justify-between">
+            <h2 className="font-medium text-3xl text-center">
+              Self-improvement
+            </h2>
+            <p className="text-gray-400 font-medium hidden lg:flex">
+              View self-improvement{" "}
+              <span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.5"
+                  stroke="currentColor"
+                  className="ml-1 w-5 h-5 inline"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"
+                  />
+                </svg>
+              </span>
+            </p>
+          </div>
+          {/* Articles */}
+          <div className="grid place-items-center gap-12 py-3 md:grid-cols-2 lg:pt-8 lg:grid-cols-3">
+            {postData?.map((item, index) => {
+              return (
+                <div className="grid gap-2.5 w-80 h-[579px]">
+                  {/* Image */}
+                  <div className="">
+                    <Image
+                      src={item?.image}
+                      alt="woman portrait"
+                      width={308}
+                      height={374}
+                      className="object-cover w-[308px] h-[374px] rounded-xl"
+                    />
+                  </div>
+                  {/* Tag */}
+                  <div className="flex gap-1 items-center w-max bg-gray-200 px-2.5 py-1 rounded-xl">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth="1.5"
+                      stroke="currentColor"
+                      className="w-4 h-4"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
+                      />
+                    </svg>
+                    <div className="text-gray-400">Self-improvement</div>
+                  </div>
+                  {/* Heading */}
+                  <Link
+                    href= {item?._id}
+                    className="text-2xl h-28 hover:text-gray-400 duration-200"
+                  >
+                   {item?.title}
+                  </Link>
+                  {/* Date */}
+                  <p className="text-sm text-gray-400">{formateDate(item.createdAt)}</p>
+                </div>
+              );
+            })}
+
+            {/* Article */}
+            <div className="grid gap-2.5 w-80 h-[579px]">
+              {/* Image */}
+              <div className="">
+                <Image
+                  src="/assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"
+                  alt="woman portrait"
+                  width={308}
+                  height={374}
+                  className="object-cover w-[308px] h-[374px] rounded-xl"
+                />
+              </div>
+              {/* Tag */}
+              <div className="flex gap-1 items-center w-max bg-gray-200 px-2.5 py-1 rounded-xl">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.5"
+                  stroke="currentColor"
+                  className="w-4 h-4"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
+                  />
+                </svg>
+                <div className="text-gray-400">Self-improvement</div>
+              </div>
+              {/* Heading */}
+              <Link
+                href="/this-is-the-dummy-blog-page"
+                className="text-2xl h-28 hover:text-gray-400 duration-200"
+              >
+                Navigating the path of self-discovery: unveiling your true self
+              </Link>
+              {/* Date */}
+              <p className="text-sm text-gray-400">August 26, 2023</p>
+            </div>
+            {/* Article */}
+            <div className="grid gap-2.5 w-80 h-[579px]">
+              {/* Image */}
+              <div className="">
+                <Image
+                  src="/assets/bd8363db9370588124261a790c64b4ef.png"
+                  alt="Being with nature"
+                  width={308}
+                  height={374}
+                  className="object-cover w-[308px] h-[374px] rounded-xl"
+                />
+              </div>
+              {/* Tag */}
+              <div className="flex gap-1 items-center w-max bg-gray-200 px-2.5 py-1 rounded-xl">
+                <div className="text-gray-400">Self-improvement</div>
+              </div>
+              {/* Heading */}
+              <Link
+                href="/this-is-the-dummy-blog-page"
+                className="text-2xl h-28 hover:text-gray-400 duration-200"
+              >
+                Exploring within: The quest for self- discovery{" "}
+              </Link>
+              {/* Date */}
+              <p className="text-sm text-gray-400">January 6, 2023</p>
+            </div>
+            {/* Article */}
+            <div className="grid gap-2.5 w-80 h-[579px]">
+              {/* Image */}
+              <div className="">
+                <Image
+                  src="/assets/85b7e887ae3f58196304869664939482.png"
+                  alt="Being with nature"
+                  width={308}
+                  height={374}
+                  className="object-cover w-[308px] h-[374px] rounded-xl"
+                />
+              </div>
+              {/* Tag */}
+              <div className="flex gap-1 items-center w-max bg-gray-200 px-2.5 py-1 rounded-xl">
+                <div className="text-gray-400">Self-improvement</div>
+              </div>
+              {/* Heading */}
+              <Link
+                href="/this-is-the-dummy-blog-page"
+                className="text-2xl h-28 hover:text-gray-400 duration-200"
+              >
+                Journey to self-understanding: embracing yourself
+              </Link>
+              {/* Date */}
+              <p className="text-sm text-gray-400">December 25, 2023</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Self-improvement */}
       <section className="w-full">
         <div className="max-w-screen-lg mx-auto mt-8">
@@ -134,14 +341,8 @@ export default function Home() {
             <div className="grid gap-2.5 w-80 h-[579px]">
               {/* Image */}
               <div className="">
-                <img
-                  className="object-cover w-[308px] h-[374px] rounded-xl"
-                  src="/assets/85b7e887ae3f58196304869664939482.png"
-                  alt="woman portrait"
-                />
-
                 <Image
-                  src="/assets/bd8363db9370588124261a790c64b4ef.png"
+                  src="/assets/85b7e887ae3f58196304869664939482.png"
                   alt="Being with nature"
                   width={308}
                   height={374}
