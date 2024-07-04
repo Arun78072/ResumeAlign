@@ -1,45 +1,105 @@
-import { getCollection } from '../../../lib/mongodb';
+import connectMongoDB from "@/lib/mongodb";
+import Post from "@/models/post";
+import User from "@/models/user";
+import checkAuth from "../middleware/checkAuth";
 
 export default async function handler(req, res) {
-  console.log('Request method:', req.method);
+  await checkAuth(req, res);
 
-  if (req.method === 'POST') {
-    // No need to parse req.body, it is already parsed by Next.js
-    try {
-      const body = req.body;
-      console.log('Parsed body:', body);
-
-      const { title, category, description, image } = body;
-
-      if (!title || !category || !description || !image) {
-        return res.status(400).json({ error: 'Missing required fields' });
+  if (req.method === "POST") {
+    console.log("likepost ==========>", req.body.type);
+    if (req.body.type === "add_post") {
+      try {
+        await connectMongoDB();
+        const { title, description, category, image } = req.body;
+        const userId = req.user.id;
+        const newTopic = await Post.create({
+          title,
+          description,
+          category,
+          image,
+          userId,
+        });
+        res
+          .status(201)
+          .json({ message: "Topic Created", topic: newTopic, status: 201 });
+      } catch (error) {
+        console.error("Error creating topic:", error);
+        res
+          .status(500)
+          .json({ error: "Something went wrong while creating the topic" });
       }
-
-      const collection = await getCollection('posts');
-      await collection.insertOne({
-        title,
-        category,
-        description,
-        image,
-        createdAt: new Date(),
-      });
-
-      res.status(201).json({ message: 'Post created' });
-    } catch (err) {
-      console.error('Error creating post:', err);
-      res.status(500).json({ error: 'Error creating post' });
+    } else if (req.body.type === "Like") {
+      try {
+        await connectMongoDB();
+        const { id,value } = req.body;
+        const updatedPost = await Post.findOneAndUpdate(
+          { _id: id },
+          { isLiked: value }
+        );
+        if (!updatedPost) {
+          return res.status(404).json({ error: "Post not found" });
+        }
+        res.status(200).json({
+          message: "Post updated successfully",
+          post: updatedPost,
+        });
+      } catch (error) {
+        console.error("Error creating topic:", error);
+        res
+          .status(500)
+          .json({ error: "Something went wrong while creating the topic" });
+      }
     }
-  } else if (req.method === 'GET') {
+  } else if (req.method === "GET") {
     try {
-      const collection = await getCollection('posts');
-      const posts = await collection.find({}).toArray();
-      res.status(200).json(posts);
-    } catch (err) {
-      console.error('Error handling GET request:', err);
-      res.status(500).json({ error: 'Error handling GET request' });
+      await connectMongoDB();
+      const { sparkId } = req.query;
+      console.log("sparkId ==========>", sparkId);
+      if (sparkId) {
+        if (sparkId == "All") {
+          const posts = await Post.find({});
+          res.status(200).json({
+            status: 200,
+            message: "Topics fetched successfully",
+            data: posts,
+          });
+        } else {
+          const posts = await Post.findOne({
+            _id: sparkId,
+          });
+
+          if (!posts._id) {
+            res.status(404).json({ error: "Invalid Spark Id" });
+          }
+          const userData = await User.findOne({ id: posts.userId });
+
+          res.status(200).json({
+            status: 200,
+            message: "Topics fetched successfully",
+            data: {
+              posts,
+              user: userData,
+            },
+          });
+        }
+      } else {
+        const posts = await Post.find({
+          userId: req.user.id,
+        });
+        res.status(200).json({
+          status: 200,
+          message: "Topics fetched successfully",
+          data: posts,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching topics:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while fetching topics" });
     }
   } else {
-    res.setHeader('Allow', ['POST', 'GET']);
-    res.status(405).end(`Method ${req.method} Not Allowed`);
+    res.status(405).json({ message: "Method Not Allowed" });
   }
 }

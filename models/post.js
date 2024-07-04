@@ -1,0 +1,23 @@
+import mongoose from "mongoose";
+
+const postSchema = new mongoose.Schema(
+  {
+    title: String,
+    description: String,
+    category: String,
+    userId: String,
+    likeCount: { type: String, default: "0" },
+    isLiked: { type: Boolean, default: false },
+    isDisliked: { type: Boolean, default: false },
+    disLikeCount: { type: String, default: "0" },
+    tip: { type: String, default: "0" },
+    image: String,
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Post = mongoose.models.Post || mongoose.model("Post", postSchema);
+
+export default Post;

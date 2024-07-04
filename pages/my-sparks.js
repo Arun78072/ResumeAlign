@@ -1,14 +1,36 @@
 import { CiFilter } from "react-icons/ci";
-import { useRouter } from 'next/router';
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { baseUrl } from "@/utils";
+import axios from "axios";
+import { toast } from "react-toastify";
+import Link from "next/link";
 export default function MySparks() {
-    const router = useRouter();
-  const data = [
-    { id: 1, title: "Spark 1", votes: "120", comments: "3", views: "3" },
-    { id: 2, title: "Spark 2", votes: "120", comments: "3", views: "3" },
-    { id: 3, title: "Spark 3", votes: "120", comments: "3", views: "3" },
-    { id: 4, title: "Spark 4", votes: "120", comments: "3", views: "3" },
-    { id: 5, title: "Spark 5", votes: "120", comments: "3", views: "3" },
-  ];
+  const [posts, setPosts] = useState([]);
+  const router = useRouter();
+
+  const getPosts = async () => {
+    try {
+      const response = await axios.get(`${baseUrl}/api/post`, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (response.status == 200) {
+        const data = response.data;
+        setPosts(data.data);
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
+      console.log("Error fetching posts:", e);
+      toast.error("Something went wrong");
+    }
+  };
+
+  useEffect(() => {
+    getPosts();
+  }, []);
 
   return (
     <main>
@@ -25,7 +47,12 @@ export default function MySparks() {
               {" "}
               <CiFilter /> Filter
             </button>
-            <button onClick={()=>{ router.push('/add-sparks')}} className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium">
+            <button
+              onClick={() => {
+                router.push("/add-sparks");
+              }}
+              className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+            >
               Create Spark
             </button>
           </div>
@@ -40,12 +67,17 @@ export default function MySparks() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((row) => (
+                {posts?.map((row) => (
                   <tr key={row.id} className="border-b">
-                    <td className="text-left py-2 px-4">{row.title}</td>
-                    <td className="text-left py-2 px-4">{row.votes}</td>
-                    <td className="text-left py-2 px-4">{row.comments}</td>
-                    <td className="text-left py-2 px-4">{row.views}</td>
+                    <td className="text-left py-2 px-4">
+                      {" "}
+                      <Link href={`/${row._id}`}>{row.title}</Link>
+                    </td>
+                    <td className="text-left py-2 px-4">{row?.votes || 0} </td>
+                    <td className="text-left py-2 px-4">
+                      {row?.comments || 0}
+                    </td>
+                    <td className="text-left py-2 px-4">{row?.views || 0}</td>
                   </tr>
                 ))}
               </tbody>
