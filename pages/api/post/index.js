@@ -2,12 +2,12 @@ import connectMongoDB from "@/lib/mongodb";
 import Post from "@/models/post";
 import User from "@/models/user";
 import checkAuth from "../middleware/checkAuth";
+import Like from "@/models/like";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
 
   if (req.method === "POST") {
-    console.log("likepost ==========>", req.body.type);
     if (req.body.type === "add_post") {
       try {
         await connectMongoDB();
@@ -32,10 +32,55 @@ export default async function handler(req, res) {
     } else if (req.body.type === "Like") {
       try {
         await connectMongoDB();
-        const { id,value } = req.body;
+        const { id, value } = req.body;
+        const userId = req.user.id;
+        let findPost = await Post.find({
+          _id: id,
+        });
+        const findLikeCount = await Like.find({
+          postId: id,
+        });
+
+        const userLikeThis = findLikeCount.filter(
+          (item) => item.userId === userId
+        );
+        if (userLikeThis.length > 0) {
+          await Like.deleteOne({
+            _id: userLikeThis[0]._id.toString(),
+          });
+          findPost[0].isLiked = false;
+          findPost[0].likeCount = findLikeCount.length - 1;
+        } else {
+          await Like.create({
+            postId: id,
+            userId,
+          });
+          findPost[0].isLiked = true;
+          findPost[0].likeCount = findLikeCount.length + 1;
+        }
+
+        if (!findPost) {
+          return res.status(404).json({ error: "Post not found" });
+        }
+        res.status(200).json({
+          message: "Post updated successfully",
+          post: findPost[0],
+        });
+      } catch (error) {
+        console.error("Error creating topic:", error);
+        res
+          .status(500)
+          .json({ error: "Something went wrong while creating the topic" });
+      }
+    } else if (req.body.type === "DisLikes") {
+      try {
+        await connectMongoDB();
+        const { id, value } = req.body;
+
         const updatedPost = await Post.findOneAndUpdate(
           { _id: id },
-          { isLiked: value }
+          { isDisliked: value, isLiked: false },
+          { new: true }
         );
         if (!updatedPost) {
           return res.status(404).json({ error: "Post not found" });
@@ -55,7 +100,6 @@ export default async function handler(req, res) {
     try {
       await connectMongoDB();
       const { sparkId } = req.query;
-      console.log("sparkId ==========>", sparkId);
       if (sparkId) {
         if (sparkId == "All") {
           const posts = await Post.find({});
@@ -65,6 +109,7 @@ export default async function handler(req, res) {
             data: posts,
           });
         } else {
+          const userId = req.user.id;
           const posts = await Post.findOne({
             _id: sparkId,
           });
@@ -72,7 +117,16 @@ export default async function handler(req, res) {
           if (!posts._id) {
             res.status(404).json({ error: "Invalid Spark Id" });
           }
+
           const userData = await User.findOne({ id: posts.userId });
+
+          const findLikeCount = await Like.find({
+            postId: sparkId,
+          });
+
+          posts.likeCount = findLikeCount.length || 0;
+          posts.isLiked =
+            findLikeCount.filter((item) => item.userId === userId).length || 0;
 
           res.status(200).json({
             status: 200,

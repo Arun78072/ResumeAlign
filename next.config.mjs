@@ -2,16 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ['img.freepik.com', 'www.freepik.com'],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+    ],
   },
-  // async rewrites() {
-  //   return [
-  //     {
-  //       source: "/api/:path*",
-  //       destination: "https://spark.sdnaprod.com/:path*",
-  //     },
-  //   ];
-  // },
 };
 
 export default nextConfig;

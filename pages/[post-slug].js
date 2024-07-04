@@ -1,11 +1,17 @@
 import { useRouter } from "next/router";
 import { BiDislike, BiLike } from "react-icons/bi";
-import { AiOutlineDollarCircle } from "react-icons/ai";
+import {
+  AiFillDislike,
+  AiFillLike,
+  AiOutlineDislike,
+  AiOutlineDollarCircle,
+} from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { baseUrl } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
+import { AiOutlineLike } from "react-icons/ai";
 
 export default function Post() {
   const [postData, setPostData] = useState({});
@@ -52,7 +58,7 @@ export default function Post() {
         }
       );
       if (response.status == 200) {
-        setPostData({ ...postData, isLiked: !postData.isLiked });
+        setPostData({ ...response.data.post, user: postData.user });
         setLoading(false);
       } else {
         toast.error("Something went wrong");
@@ -70,16 +76,16 @@ export default function Post() {
     }
   }, [slug]);
 
-  console.log("postData ============>", postData);
+  console.log('postData =======> ',postData)
   return (
     <main>
       <Loader loading={loading} />
-      <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto">
+      <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
         <div>
           <h1 className="font-medium text-6xl">{postData?.title}</h1>
         </div>
 
-        <div className="flex gap-4 mt-7">
+        <div className="flex gap-4 mt-7 flex-col-reverse lg:flex-row">
           <div style={{ flex: 2 }}>
             <div className="flex items-center justify-end gap-2 mb-3">
               <img
@@ -93,19 +99,36 @@ export default function Post() {
                   className={
                     postData.isLiked
                       ? "cursor-pointer text-blue-900"
-                      : "cursor-pointer "
+                      : "cursor-pointer"
                   }
                   onClick={() => {
                     postAction("Like", postData._id, !postData.isLiked);
                   }}
                 >
-                  <BiLike />
+                  {postData.isLiked ? <AiFillLike /> : <AiOutlineLike />}
                 </button>
                 {postData?.likeCount}
               </span>
+
               <span className="flex items-center gap-2">
-                {" "}
-                <BiDislike /> {postData?.disLikeCount}
+                <button
+                  className={
+                    postData.isDisliked
+                      ? "cursor-pointer text-red-500"
+                      : "cursor-pointer"
+                  }
+                  onClick={() => {
+                    postAction("DisLike", postData._id, !postData.isDisliked);
+                  }}
+                >
+                  {postData.isDisliked ? (
+                    <AiFillDislike />
+                  ) : (
+                    <AiOutlineDislike />
+                  )}
+                </button>
+
+                {postData?.disLikeCount}
               </span>
               <span className="flex items-center gap-2">
                 {" "}
