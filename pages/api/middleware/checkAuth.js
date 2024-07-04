@@ -6,7 +6,7 @@ const secret = process.env.JWT_SECRET;
 export default async function checkAuth(req, res, next) {
   const token = await getToken({ req, secret });
   if (!token) {
-    res.writeHead(302, { Location: '/auth/signin' });
+    res.writeHead(302, { Location: '/' });
     res.end();
     return;
   }
