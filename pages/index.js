@@ -13,7 +13,7 @@ export default function Home() {
   const getAllPosts = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseUrl}/api/post?sparkId=All`, {
+      const response = await axios.get(`${baseUrl}/api/post/all_spark`, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -53,7 +53,7 @@ export default function Home() {
               uncover the secrets of self-inspiration and empowerment.
             </h3>
             <div>
-              <button className=" font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5 hover:bg-gray-800">
+              <button className="font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5 hover:bg-gray-800">
                 Subscribe
               </button>
             </div>

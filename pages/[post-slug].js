@@ -21,7 +21,7 @@ export default function Post() {
   const getBlogDetails = async (url) => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseUrl}/api/post?sparkId=${url}`, {
+      const response = await axios.get(`${baseUrl}/api/post/spark?sparkId=${url}`, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -45,7 +45,7 @@ export default function Post() {
   const postAction = async (type, id, value) => {
     try {
       const response = await axios.post(
-        `${baseUrl}/api/post`,
+        `${baseUrl}/api/post/${type}`,
         {
           type,
           id,
@@ -70,13 +70,13 @@ export default function Post() {
     }
   };
 
+
   useEffect(() => {
     if (slug) {
       getBlogDetails(slug);
     }
   }, [slug]);
 
-  console.log('postData =======> ',postData)
   return (
     <main>
       <Loader loading={loading} />
@@ -102,7 +102,7 @@ export default function Post() {
                       : "cursor-pointer"
                   }
                   onClick={() => {
-                    postAction("Like", postData._id, !postData.isLiked);
+                    postAction("like_spark", postData._id, !postData.isLiked);
                   }}
                 >
                   {postData.isLiked ? <AiFillLike /> : <AiOutlineLike />}
@@ -118,7 +118,7 @@ export default function Post() {
                       : "cursor-pointer"
                   }
                   onClick={() => {
-                    postAction("DisLike", postData._id, !postData.isDisliked);
+                    postAction("dislike_spark", postData._id, !postData.isDisliked);
                   }}
                 >
                   {postData.isDisliked ? (

@@ -15,7 +15,7 @@ export default function AddBlog() {
 
   const SubmitBlog = async () => {
     try {
-      const response = await axios.post(`${baseUrl}/api/post`, {
+      const response = await axios.post(`${baseUrl}/api/post/post_spark`, {
         type:'add_post',
         title: formData.title,
         description: formData.description,

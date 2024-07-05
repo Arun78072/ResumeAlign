@@ -11,7 +11,7 @@ export default function MySparks() {
 
   const getPosts = async () => {
     try {
-      const response = await axios.get(`${baseUrl}/api/post`, {
+      const response = await axios.get(`${baseUrl}/api/post/my_sparks`, {
         headers: {
           "Content-Type": "application/json",
         },
