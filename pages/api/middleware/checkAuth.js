@@ -5,11 +5,12 @@ const secret = process.env.JWT_SECRET;
 
 export default async function checkAuth(req, res, next) {
   const token = await getToken({ req, secret });
-  if (!token) {
-    res.writeHead(302, { Location: '/' });
-    res.end();
-    return;
-  }
+  console.log('token ======>',token)
+  // if (!token) {
+  //   res.writeHead(302, { Location: '/' });
+  //   res.end();
+  //   return;
+  // }
 
   req.user = token;
   NextResponse.next()

@@ -1,46 +1,55 @@
 import axios from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { baseUrl } from "@/utils";
 import { toast } from "react-toastify";
-import { useRouter } from "next/navigation";
+import Router from "next/router";
+import { useSession, getSession } from "next-auth/react";
 
 export default function AddBlog() {
+  const { data: session, status } = useSession();
+
   const [formData, setFormData] = useState({
     title: "",
     category: "",
     description: "",
     image: "",
   });
-  const router = useRouter();
 
   const SubmitBlog = async () => {
     try {
-      const response = await axios.post(`${baseUrl}/api/post/post_spark`, {
-        type:'add_post',
-        title: formData.title,
-        description: formData.description,
-        category: formData.category,
-        image: formData.image,
-      }, {
-        headers: {
-          "Content-Type": "application/json",
-          // Authorization: `Bearer token`,
+      const response = await axios.post(
+        `${baseUrl}/api/post/post_spark`,
+        {
+          type: "add_post",
+          title: formData.title,
+          description: formData.description,
+          category: formData.category,
+          image: formData.image,
         },
-      });
-  
+        {
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer token`,
+          },
+        }
+      );
+
       if (response.status === 201) {
         toast.success("Successfully create New Spark");
-        router.push("/my-sparks"); 
+        Router.push("/my-sparks");
       } else {
         console.error("Failed to create post:", response.statusText);
-        toast.error('Something Went Wrong')
+        toast.error("Something Went Wrong");
       }
-      
     } catch (e) {
       console.log("Error Submit blog ", e);
     }
   };
-  
+
+  // If user is not Loged in
+  if (status === "unauthenticated") {
+    Router.push("/");
+  }
 
   return (
     <main>

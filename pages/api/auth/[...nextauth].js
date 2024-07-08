@@ -35,6 +35,7 @@ export const authOptions = {
       if (user) {
         token.id = user.id;
       }
+      console.log('userToken  ====>',token)
       return token;
     },
     async session({ session, token }) {

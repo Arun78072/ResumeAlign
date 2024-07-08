@@ -36,7 +36,6 @@ export default function Home() {
     getAllPosts();
   }, []);
 
-  console.log("postData ====== > ", postData);
   return (
     <main>
       <Loader loading={loading} />
@@ -103,7 +102,7 @@ export default function Home() {
           <div className="grid place-items-center gap-12 py-3 md:grid-cols-2 lg:pt-8 lg:grid-cols-3">
             {postData?.map((item, index) => {
               return (
-                <div className="grid gap-2.5 w-80 h-[579px]">
+                <div className="grid gap-2.5 w-80 h-[579px]" key={index}>
                   {/* Image */}
                   <div className="">
                     <Image

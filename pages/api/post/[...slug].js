@@ -8,7 +8,6 @@ export default async function handler(req, res) {
   await checkAuth(req, res);
   await connectMongoDB();
   const { slug } = req.query;
-
   if (slug[0] === "my_sparks") {
     try {
       if (!req.user || !req.user.id) {
@@ -111,6 +110,30 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while creating the topic" });
     }
+  } else if (slug[0] === "edit_spark") {
+    try {
+      const { title, description, category, image, id } = req.body;
+      const userId = req.user.id;
+      const newTopic = await Post.findOneAndUpdate(
+        { _id: id, userId },
+        {
+          title,
+          description,
+          category,
+          image,
+          userId,
+        },
+        { new: true }
+      );
+      res
+        .status(201)
+        .json({ message: "Topic Created", topic: newTopic, status: 201 });
+    } catch (error) {
+      console.error("Error creating topic:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while creating the topic" });
+    }
   } else if (slug[0] === "like_spark") {
     try {
       const { id } = req.body;
@@ -201,9 +224,29 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while updating the post" });
     }
+  } else if (slug[0] === "delete_spark") {
+    try {
+      const { spark_id } = req.body;
+      const userId = req.user.id;
+      const findPost = await Post.deleteOne({
+        _id: spark_id,
+        userId,
+      });
+      if (!findPost) {
+        return res.status(404).json({ error: "Post not found" });
+      }
+      res.status(200).json({
+        message: "Post updated successfully",
+        postDelete: true,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
   } else {
     res.status(405).json({ message: "Method Not Allowed" });
   }
-
   res.end(`Post: ${slug.join(", ")}`);
 }

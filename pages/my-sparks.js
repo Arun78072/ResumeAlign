@@ -5,10 +5,21 @@ import { baseUrl } from "@/utils";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Link from "next/link";
+import Router from "next/router";
+import { BiSolidEdit } from "react-icons/bi";
+import { RiDeleteBinFill } from "react-icons/ri";
+import { useSession, getSession } from "next-auth/react";
 export default function MySparks() {
+  const { data: session, status } = useSession();
+  const [formData, setFormData] = useState({
+    title: "",
+    category: "",
+    description: "",
+    image: "",
+  });
   const [posts, setPosts] = useState([]);
-  const router = useRouter();
-
+  const [activeScreen, setActiveScreen] = useState("my_spark");
+  const [editFormId, setEditFormId] = useState("");
   const getPosts = async () => {
     try {
       const response = await axios.get(`${baseUrl}/api/post/my_sparks`, {
@@ -23,68 +34,291 @@ export default function MySparks() {
         toast.error("Something went wrong");
       }
     } catch (e) {
-      console.log("Error fetching posts:", e);
+      console.log("Error fetching posts:", e.response.data.error);
+      if (e.response.data.error == "User not authenticated") {
+        Router.push("/");
+      } else {
+        toast.error("Something went wrong");
+      }
+    }
+  };
+
+  const handleDelete = async (id) => {
+    console.log("delete id  =======>", id);
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/delete_spark`,
+        {
+          spark_id: id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      console.log("handleDelete response =====>", response.data);
+      if (response?.data?.postDelete) {
+        setPosts(posts.filter((item) => item._id != id));
+        toast.success("Successfully Delete Spark");
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
       toast.error("Something went wrong");
     }
+  };
+
+  const SubmitBlog = async () => {
+    try {
+      const data = {
+        title: formData.title,
+        description: formData.description,
+        category: formData.category,
+        image: formData.image,
+      };
+      if (activeScreen === "edit_spark") {
+        data.id = editFormId;
+      }
+      const response = await axios.post(
+        `${baseUrl}/api/post/${
+          activeScreen === "add_spark" ? "post_spark" : "edit_spark"
+        }`,
+        data,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.status === 201) {
+        if (activeScreen === "add_spark") {
+          toast.success("Successfully create New Spark");
+          setPosts([...posts, response.data.topic]);
+        } else {
+          toast.success("Successfully Update Spark");
+          setPosts(
+            posts.map((i) =>
+              i._id === editFormId ? { ...response.data.topic } : i
+            )
+          );
+          setEditFormId("");
+        }
+        setActiveScreen("my_spark");
+      } else {
+        console.error("Failed to create post:", response.statusText);
+        toast.error("Something Went Wrong");
+      }
+    } catch (e) {
+      console.log("Error Submit blog ", e);
+    }
+  };
+
+  const editForm = (item) => {
+    setFormData({
+      title: item.title,
+      category: item.category,
+      description: item.description,
+      image: item.image,
+    });
+    setEditFormId(item._id);
+    setActiveScreen("edit_spark");
   };
 
   useEffect(() => {
     getPosts();
   }, []);
 
+  // If user is not Loged in
+  if (status === "unauthenticated") {
+    Router.push("/");
+  }
+
+  console.log("activeScreen", posts);
   return (
     <main>
-      <section className="w-full mt-32 my-5">
-        <div className="max-w-screen-lg mx-auto">
-          <h1 className="font-semibold ml-6 text-3xl">My Sparks</h1>
-          <div className="flex gap-3 items-center mt-5">
-            <input
-              type="text"
-              className="grow border p-2 rounded-lg"
-              placeholder="Search sparks..."
-            />
-            <button className="flex items-center border rounded-lg p-2">
-              {" "}
-              <CiFilter /> Filter
-            </button>
-            <button
-              onClick={() => {
-                router.push("/add-sparks");
-              }}
-              className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
-            >
-              Create Spark
-            </button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full bg-white mt-5">
-              <thead>
-                <tr className="">
-                  <th className="text-left py-2 px-4">Title</th>
-                  <th className="text-left py-2 px-4">Votes</th>
-                  <th className="text-left py-2 px-4">Comments</th>
-                  <th className="text-left py-2 px-4">Views</th>
-                </tr>
-              </thead>
-              <tbody>
-                {posts?.map((row) => (
-                  <tr key={row.id} className="border-b">
-                    <td className="text-left py-2 px-4">
-                      {" "}
-                      <Link href={`/${row._id}`}>{row.title}</Link>
-                    </td>
-                    <td className="text-left py-2 px-4">{row?.votes || 0} </td>
-                    <td className="text-left py-2 px-4">
-                      {row?.comments || 0}
-                    </td>
-                    <td className="text-left py-2 px-4">{row?.views || 0}</td>
+      {activeScreen === "my_spark" ? (
+        <section className="w-full mt-32 my-5">
+          <div className="max-w-screen-lg mx-auto">
+            <h1 className="font-semibold ml-6 text-3xl">My Sparks</h1>
+            <div className="flex gap-3 items-center mt-5">
+              <input
+                type="text"
+                className="grow border p-2 rounded-lg"
+                placeholder="Search sparks..."
+              />
+              <button className="flex items-center border rounded-lg p-2 ">
+                <CiFilter /> Filter
+              </button>
+              <button
+                onClick={() => {
+                  // Router.push("/add-sparks");
+                  setActiveScreen("add_spark");
+                }}
+                className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+              >
+                Create Spark
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full bg-white mt-5">
+                <thead>
+                  <tr className="">
+                    <th className="text-left py-2 px-4">Title</th>
+                    <th className="text-left py-2 px-4">Votes</th>
+                    <th className="text-left py-2 px-4">Comments</th>
+                    <th className="text-left py-2 px-4">Views</th>
+                    <th className="text-left py-2 px-4">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {posts?.map((row, ix) => (
+                    <tr key={ix} className="border-b">
+                      <td className="text-left py-2 px-4">
+                        {" "}
+                        <Link href={`/${row._id}`}>{row.title}</Link>
+                      </td>
+                      <td className="text-left py-2 px-4">
+                        {row?.votes || 0}{" "}
+                      </td>
+                      <td className="text-left py-2 px-4">
+                        {row?.comments || 0}
+                      </td>
+                      <td className="text-left py-2 px-4">{row?.views || 0}</td>
+                      <td className="text-left py-2 px-4">
+                        <div className="flex gap-2 items-center">
+                          <button
+                            onClick={() => {
+                              editForm(row);
+                            }}
+                            className="text-xl"
+                          >
+                            <BiSolidEdit />
+                          </button>
+                          <button
+                            className="text-red-500 text-xl"
+                            onClick={() => handleDelete(row._id)}
+                          >
+                            <RiDeleteBinFill />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {posts.length == 0 ? (
+                <h1 className="text-center mt-3">No Spark Found</h1>
+              ) : (
+                ""
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : activeScreen === "add_spark" || activeScreen === "edit_spark" ? (
+        <section className="w-full mt-32 my-5">
+          <div className="max-w-screen-lg mx-auto">
+            <h1
+              className="font-semibold ml-6 text-3xl my-4 cursor-pointer"
+              onClick={() => {
+                setActiveScreen("my_spark");
+                setFormData({
+                  title: "",
+                  category: "",
+                  description: "",
+                  image: "",
+                });
+              }}
+            >
+              My Sparks
+            </h1>
+            <h1 className="font-semibold ml-6 text-3xl">Create / Edit Spark</h1>
+            <div className="flex flex-col md:flex-row gap-6 p-5">
+              {/* <div className="relative p-[40px] w-full md:w-[308px] h-[374px] pt-10 pb-10 pl-5 pr-5 rounded-xl border-2 border-dashed border-[#000] bg-[#e5e7eb] overflow-hidden">
+              <input
+                type="file"
+                accept="image/jpeg, image/jpg, image/png"
+                onChange={(e) => {
+                  setFormData({ ...formData, image: e.target.files[0] });
+                }}
+                className="absolute inset-0 w-full h-full opacity-0"
+              />
+              <p className="w-full h-full flex items-center justify-center">
+                Upload Your Blog Image
+              </p>
+              {formData.image && (
+                <img
+                  src={`${URL.createObjectURL(formData.image)}`}
+                  className="absolute h-full w-full left-0 top-0 object-cover"
+                />
+              )}
+            </div> */}
+              <div className="flex flex-col" style={{ flex: 1 }}>
+                <div>
+                  <label className="block">Select Category</label>
+                  <select
+                    className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
+                  >
+                    <option value="">Select Category</option>
+                    <option value="selfImprovement">Self-improvement</option>
+                    <option value="productivity">Productivity</option>
+                    <option value="workLifeBalance">Work-life balance</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Spark Title</label>
+                  <input
+                    type="text"
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                    className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                    placeholder="Give your spark a title"
+                  />
+                </div>
+                <div>
+                  <label>Image Link</label>
+                  <input
+                    type="text"
+                    value={formData.image}
+                    onChange={(e) =>
+                      setFormData({ ...formData, image: e.target.value })
+                    }
+                    className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                    placeholder="Paste a link to your spark featured image"
+                  />
+                </div>
+                <div>
+                  <label>Body</label>
+                  <textarea
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                    className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                    placeholder="Body text for your Spark. You can use mark down"
+                    rows="5"
+                  />
+                </div>
+                <button
+                  className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+                  onClick={SubmitBlog}
+                >
+                  Save changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        ""
+      )}
     </main>
   );
 }
