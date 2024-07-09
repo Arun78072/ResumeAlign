@@ -21,11 +21,14 @@ export default function Post() {
   const getBlogDetails = async (url) => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseUrl}/api/post/spark?sparkId=${url}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await axios.get(
+        `${baseUrl}/api/post/spark?sparkId=${url}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
       if (response.status == 200) {
         const data = response.data;
         setPostData({ ...data.data.posts, user: data.data.user });
@@ -42,23 +45,55 @@ export default function Post() {
     }
   };
 
-  const postAction = async (type, id, value) => {
+  // For Like Dislike All actions 
+  const handleAction = async (endpoint, type, id) => {
     try {
       const response = await axios.post(
-        `${baseUrl}/api/post/${type}`,
-        {
-          type,
-          id,
-          value,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
+        `${baseUrl}/api/post/like_dislike_action`,
+        { endpoint ,type, id },
+        { headers: { "Content-Type": "application/json" } }
       );
-      if (response.status == 200) {
-        setPostData({ ...response.data.post, user: postData.user });
+
+      if (response.status === 200) {
+        let newPostData = { ...postData };
+
+        switch (endpoint) {
+          case "add_actions":
+            if (type === "Like") {
+              newPostData.isLiked = true;
+              newPostData.likeCount = Number(postData.likeCount) + 1;
+            } else {
+              newPostData.isDisliked = true;
+              newPostData.disLikeCount = Number(postData.disLikeCount) + 1;
+            }
+            break;
+          case "update_actions":
+            if (type === "Like") {
+              newPostData.isLiked = true;
+              newPostData.likeCount = Number(postData.likeCount) + 1;
+              newPostData.isDisliked = false;
+              newPostData.disLikeCount = postData.disLikeCount - 1;
+            } else {
+              newPostData.isLiked = false;
+              newPostData.likeCount = postData.likeCount - 1;
+              newPostData.isDisliked = true;
+              newPostData.disLikeCount = Number(postData.disLikeCount) + 1;
+            }
+            break;
+          case "delete_actions":
+            if (type === "Like") {
+              newPostData.isLiked = false;
+              newPostData.likeCount = postData.likeCount - 1;
+            } else {
+              newPostData.isDisliked = false;
+              newPostData.disLikeCount = postData.disLikeCount - 1;
+            }
+            break;
+          default:
+            break;
+        }
+
+        setPostData(newPostData);
         setLoading(false);
       } else {
         toast.error("Something went wrong");
@@ -69,7 +104,6 @@ export default function Post() {
       toast.error("Something went wrong");
     }
   };
-
 
   useEffect(() => {
     if (slug) {
@@ -102,7 +136,11 @@ export default function Post() {
                       : "cursor-pointer"
                   }
                   onClick={() => {
-                    postAction("like_spark", postData._id, !postData.isLiked);
+                    postData.isLiked
+                      ? handleAction("delete_actions", "Like", postData._id)
+                      : postData.isDisliked
+                      ? handleAction("update_actions", "Like", postData._id)
+                      : handleAction("add_actions", "Like", postData._id);
                   }}
                 >
                   {postData.isLiked ? <AiFillLike /> : <AiOutlineLike />}
@@ -118,7 +156,11 @@ export default function Post() {
                       : "cursor-pointer"
                   }
                   onClick={() => {
-                    postAction("dislike_spark", postData._id, !postData.isDisliked);
+                    postData.isDisliked
+                      ? handleAction("delete_actions", "Dislike", postData._id)
+                      : postData.isLiked
+                      ? handleAction("update_actions", "Dislike", postData._id)
+                      : handleAction("add_actions", "Dislike", postData._id);
                   }}
                 >
                   {postData.isDisliked ? (
@@ -131,7 +173,6 @@ export default function Post() {
                 {postData?.disLikeCount}
               </span>
               <span className="flex items-center gap-2">
-                {" "}
                 <AiOutlineDollarCircle /> {postData?.tip}
               </span>
             </div>

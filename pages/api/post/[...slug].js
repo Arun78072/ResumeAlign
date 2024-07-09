@@ -134,43 +134,25 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while creating the topic" });
     }
-  } else if (slug[0] === "like_spark") {
+  } else if (slug[0] === "search_spark") {
     try {
-      const { id } = req.body;
+      const { search_query } = req.body;
       const userId = req.user.id;
-      let findPost = await Post.find({
-        _id: id,
-      });
-      const findLikeCount = await LikeDislike.find({
-        postId: id,
-        type: "Like",
-      });
+      let query = {
+        userId,
+      };
 
-      const userLikeThis = findLikeCount.filter(
-        (item) => item.userId === userId
-      );
-      if (userLikeThis.length > 0) {
-        await LikeDislike.deleteOne({
-          _id: userLikeThis[0]._id.toString(),
-        });
-        findPost[0].isLiked = false;
-        findPost[0].likeCount = findLikeCount.length - 1;
-      } else {
-        await LikeDislike.create({
-          postId: id,
-          userId,
-          type: "Like",
-        });
-        findPost[0].isLiked = true;
-        findPost[0].likeCount = findLikeCount.length + 1;
+      if (search_query) {
+        query = {
+          ...query,
+          title: { $regex: search_query, $options: "i" },
+        };
       }
-
-      if (!findPost) {
-        return res.status(404).json({ error: "Post not found" });
-      }
+      const posts = await Post.find(query);
       res.status(200).json({
-        message: "Post updated successfully",
-        post: findPost[0],
+        status: 200,
+        message: "Topics fetched successfully",
+        data: posts,
       });
     } catch (error) {
       console.error("Error creating topic:", error);
@@ -178,51 +160,58 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while creating the topic" });
     }
-  } else if (slug[0] === "dislike_spark") {
+  } else if (slug[0] === "like_dislike_action") {
+    const { id, type, endpoint } = req.body;
+    const userId = req.user.id;
     try {
-      const { id } = req.body;
-      const userId = req.user.id;
-      // Check if the post exists
-      const findPost = await Post.findById(id);
-      if (!findPost) {
-        return res.status(404).json({ error: "Post not found" });
-      }
-      const findLikeCount = await LikeDislike.find({ postId: id });
-      const userDislike = findLikeCount.find(
-        (item) => item.userId === userId && item.type === "Dislike"
-      );
+      let responseMessage;
 
-      if (userDislike) {
-        await LikeDislike.findByIdAndDelete(userDislike._id);
-        findPost.isDisliked = false;
-        findPost.disLikeCount =
-          findLikeCount.filter((item) => item.type === "Dislike").length - 1; // Decrease dislike count
-      } else {
-        await LikeDislike.create({
+      if (endpoint === "add_actions") {
+        const addAction = await LikeDislike.create({
           postId: id,
           userId,
-          type: "Dislike",
+          type,
         });
-
-        // Update post's dislike status and count
-        findPost.isDisliked = true;
-        findPost.disLikeCount =
-          findLikeCount.filter((item) => item.type === "Dislike").length + 1; // Increase dislike count
+        if (!addAction) {
+          return res.status(404).json({ error: "No Record Found" });
+        }
+        responseMessage = `Spark ${type} successfully`;
+      } else if (endpoint === "update_actions") {
+        const updateAction = await LikeDislike.findOneAndUpdate(
+          {
+            userId,
+            postId: id,
+          },
+          {
+            type,
+          },
+          { new: true }
+        );
+        if (!updateAction) {
+          return res.status(404).json({ error: "No Record Found" });
+        }
+        responseMessage = "Post Action Updated successfully";
+      } else if (endpoint === "delete_actions") {
+        const findPost = await LikeDislike.findOneAndDelete({
+          postId: id,
+          userId,
+        });
+        if (!findPost) {
+          return res.status(404).json({ error: "No Record Found" });
+        }
+        responseMessage = "Post Action Deleted successfully";
+      } else {
+        return res.status(400).json({ error: "Invalid action" });
       }
 
-      // Save the updated post
-      await findPost.save();
-
-      // Respond with success message and updated post data
       res.status(200).json({
-        message: "Post updated successfully",
-        post: findPost,
+        message: responseMessage,
       });
     } catch (error) {
-      console.error("Error updating post:", error);
+      console.error("Error processing action:", error);
       res
         .status(500)
-        .json({ error: "Something went wrong while updating the post" });
+        .json({ error: "Something went wrong while processing the action" });
     }
   } else if (slug[0] === "delete_spark") {
     try {

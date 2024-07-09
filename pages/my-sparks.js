@@ -11,6 +11,7 @@ import { RiDeleteBinFill } from "react-icons/ri";
 import { useSession, getSession } from "next-auth/react";
 export default function MySparks() {
   const { data: session, status } = useSession();
+  const [searchQuery, setSearchQuery] = useState(undefined);
   const [formData, setFormData] = useState({
     title: "",
     category: "",
@@ -34,8 +35,7 @@ export default function MySparks() {
         toast.error("Something went wrong");
       }
     } catch (e) {
-      console.log("Error fetching posts:", e.response.data.error);
-      if (e.response.data.error == "User not authenticated") {
+      if (e?.response?.data?.error == "User not authenticated") {
         Router.push("/");
       } else {
         toast.error("Something went wrong");
@@ -44,7 +44,6 @@ export default function MySparks() {
   };
 
   const handleDelete = async (id) => {
-    console.log("delete id  =======>", id);
     try {
       const response = await axios.post(
         `${baseUrl}/api/post/delete_spark`,
@@ -69,6 +68,30 @@ export default function MySparks() {
     }
   };
 
+  const searchSpark = async (value) => {
+    console.log("value ====>", value);
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/search_spark`,
+        {
+          search_query: value,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.status == 200) {
+        const data = response.data;
+        setPosts(data.data);
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
+      toast.error("Something went wrong");
+    }
+  };
   const SubmitBlog = async () => {
     try {
       const data = {
@@ -130,14 +153,24 @@ export default function MySparks() {
     getPosts();
   }, []);
 
+  // When user search
+
+  useEffect(() => {
+    if (typeof searchQuery == "string") {
+      const searchVal = setTimeout(() => {
+        searchSpark(searchQuery);
+      }, 1000);
+      return () => clearTimeout(searchVal);
+    }
+  }, [searchQuery]);
+
   // If user is not Loged in
   if (status === "unauthenticated") {
     Router.push("/");
   }
 
-  console.log("activeScreen", posts);
   return (
-    <main>
+    <main className="p-3">
       {activeScreen === "my_spark" ? (
         <section className="w-full mt-32 my-5">
           <div className="max-w-screen-lg mx-auto">
@@ -145,6 +178,10 @@ export default function MySparks() {
             <div className="flex gap-3 items-center mt-5">
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                }}
                 className="grow border p-2 rounded-lg"
                 placeholder="Search sparks..."
               />
