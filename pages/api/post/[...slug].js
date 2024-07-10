@@ -3,6 +3,7 @@ import Post from "@/models/post";
 import User from "@/models/user";
 import checkAuth from "../middleware/checkAuth";
 import LikeDislike from "@/models/likeDislike";
+import Tag from "@/models/tag";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -227,6 +228,54 @@ export default async function handler(req, res) {
       res.status(200).json({
         message: "Post updated successfully",
         postDelete: true,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "search_tags") {
+    try {
+      if (!req.user.id) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { search_query } = req.body;
+      let query = {}; 
+      if (search_query) {
+        query = {
+          name: { $regex: search_query, $options: "i" },
+        };
+      }
+      const tagList = await Tag.find(query);
+      console.log('search_query999 ===>',search_query,tagList)
+      res.status(200).json({
+        status: 200,
+        data: tagList,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "add_tags") {
+    try {
+      // const userId = req.user.id;
+
+      // const {name} = req.body
+      // console.log('name',name)
+      const newTags = await Tag.create([
+        { name: "Animal", code: 100 },
+        { name: "Wildlife", code: 101 },
+        { name: "Nature", code: 102 },
+      ]);
+
+      console.log("newTags", newTags);
+
+      res.status(200).json({
+        status: 200,
+        // data: tags,
       });
     } catch (error) {
       console.error("Error updating post:", error);

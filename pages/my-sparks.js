@@ -9,6 +9,7 @@ import Router from "next/router";
 import { BiSolidEdit } from "react-icons/bi";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { useSession, getSession } from "next-auth/react";
+import ConfirmationBox from "@/components/ConfirmationBox";
 export default function MySparks() {
   const { data: session, status } = useSession();
   const [searchQuery, setSearchQuery] = useState(undefined);
@@ -19,8 +20,16 @@ export default function MySparks() {
     image: "",
   });
   const [posts, setPosts] = useState([]);
-  const [activeScreen, setActiveScreen] = useState("my_spark");
+  const [activeScreen, setActiveScreen] = useState("add_spark");
   const [editFormId, setEditFormId] = useState("");
+  const [confirmationBox, setConfirmationBox] = useState(false);
+  const [deleteSparkId, setDeleteSparkId] = useState("");
+
+  // Tags
+  const [tagList, setTagList] = useState([]);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [searchTag, setSearchTag] = useState("");
+
   const getPosts = async () => {
     try {
       const response = await axios.get(`${baseUrl}/api/post/my_sparks`, {
@@ -63,6 +72,7 @@ export default function MySparks() {
       } else {
         toast.error("Something went wrong");
       }
+      setConfirmationBox(false);
     } catch (e) {
       toast.error("Something went wrong");
     }
@@ -92,6 +102,32 @@ export default function MySparks() {
       toast.error("Something went wrong");
     }
   };
+
+  const searchTags = async (value) => {
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/search_tags`,
+        {
+          search_query: value,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.status == 200) {
+        const data = response.data;
+        console.log("searchTags data ======> ", data);
+        setTagList(data.data);
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
+      toast.error("Something went wrong");
+    }
+  };
+
   const SubmitBlog = async () => {
     try {
       const data = {
@@ -149,6 +185,27 @@ export default function MySparks() {
     setActiveScreen("edit_spark");
   };
 
+  const addTags = async () => {
+    try {
+      const response = await axios.post(`${baseUrl}/api/post/add_tags`, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      console.log("handleDelete response =====>", response.data);
+    } catch (e) {
+      toast.error("Something went wrong");
+    }
+  };
+
+  const handleTags = async (i) => {
+    if (selectedTags.some((item) => item.code === i.code)) {
+      setSelectedTags(selectedTags.filter((item) => item.code !== i.code));
+    } else {
+      setSelectedTags([...selectedTags, { code: i.code, name: i.name }]);
+    }
+  };
+
   useEffect(() => {
     getPosts();
   }, []);
@@ -164,10 +221,21 @@ export default function MySparks() {
     }
   }, [searchQuery]);
 
+  useEffect(() => {
+    if (typeof searchTag == "string") {
+      const searchVal = setTimeout(() => {
+        searchTags(searchTag);
+      }, 500);
+      return () => clearTimeout(searchVal);
+    }
+  }, [searchTag]);
+
   // If user is not Loged in
   if (status === "unauthenticated") {
     Router.push("/");
   }
+
+  console.log("selectedTags ==>", selectedTags);
 
   return (
     <main className="p-3">
@@ -235,7 +303,10 @@ export default function MySparks() {
                           </button>
                           <button
                             className="text-red-500 text-xl"
-                            onClick={() => handleDelete(row._id)}
+                            onClick={() => {
+                              setDeleteSparkId(row._id),
+                                setConfirmationBox(true);
+                            }}
                           >
                             <RiDeleteBinFill />
                           </button>
@@ -291,6 +362,7 @@ export default function MySparks() {
                 />
               )}
             </div> */}
+
               <div className="flex flex-col" style={{ flex: 1 }}>
                 <div>
                   <label className="block">Select Category</label>
@@ -306,6 +378,42 @@ export default function MySparks() {
                     <option value="productivity">Productivity</option>
                     <option value="workLifeBalance">Work-life balance</option>
                   </select>
+                </div>
+                {/* <button onClick={addTags}>Add Tags</button> */}
+                <div className="relative">
+                  <label className="block">Select Tags</label>
+
+                  <input
+                    type="text"
+                    value={searchTag}
+                    onChange={(e) => setSearchTag(e.target.value)}
+                    className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                    placeholder="Search Tag"
+                  />
+                  <div className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[65px]">
+                    {tagList?.map((i, ix) => {
+                      return (
+                        <div
+                          className="block hover:bg-blue-900 hover:text-white cursor-pointer  px-2 flex items-center"
+                          key={ix}
+                        >
+                          <input
+                            type="checkbox"
+                            id={i.code}
+                            name={i.code}
+                            value={i.code}
+                            checked={selectedTags.some(
+                              (item) => item.code === i.code
+                            )}
+                            onChange={() => handleTags(i)}
+                          />
+                          <label htmlFor={i.code} className="p-2 w-full block">
+                            {i.name}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div>
                   <label>Spark Title</label>
@@ -356,6 +464,15 @@ export default function MySparks() {
       ) : (
         ""
       )}
+
+      <ConfirmationBox
+        open={confirmationBox}
+        title={"Are you sure to delete this Spark"}
+        handleClick={() => {
+          handleDelete(deleteSparkId);
+        }}
+        handleClose={() => setConfirmationBox(false)}
+      />
     </main>
   );
 }
