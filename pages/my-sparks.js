@@ -6,6 +6,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import Link from "next/link";
 import Router from "next/router";
+import { IoClose } from "react-icons/io5";
 import { BiSolidEdit } from "react-icons/bi";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { useSession, getSession } from "next-auth/react";
@@ -20,12 +21,13 @@ export default function MySparks() {
     image: "",
   });
   const [posts, setPosts] = useState([]);
-  const [activeScreen, setActiveScreen] = useState("add_spark");
+  const [activeScreen, setActiveScreen] = useState("my_spark");
   const [editFormId, setEditFormId] = useState("");
   const [confirmationBox, setConfirmationBox] = useState(false);
   const [deleteSparkId, setDeleteSparkId] = useState("");
 
   // Tags
+  const [isInputFocused, setIsInputFocused] = useState(false);
   const [tagList, setTagList] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
   const [searchTag, setSearchTag] = useState("");
@@ -65,7 +67,6 @@ export default function MySparks() {
           },
         }
       );
-      console.log("handleDelete response =====>", response.data);
       if (response?.data?.postDelete) {
         setPosts(posts.filter((item) => item._id != id));
         toast.success("Successfully Delete Spark");
@@ -135,6 +136,7 @@ export default function MySparks() {
         description: formData.description,
         category: formData.category,
         image: formData.image,
+        tags: selectedTags,
       };
       if (activeScreen === "edit_spark") {
         data.id = editFormId;
@@ -164,6 +166,13 @@ export default function MySparks() {
           );
           setEditFormId("");
         }
+        setFormData({
+          title: "",
+          category: "",
+          description: "",
+          image: "",
+        });
+        setSelectedTags([]);
         setActiveScreen("my_spark");
       } else {
         console.error("Failed to create post:", response.statusText);
@@ -185,14 +194,25 @@ export default function MySparks() {
     setActiveScreen("edit_spark");
   };
 
-  const addTags = async () => {
+  const addTags = async (name) => {
     try {
-      const response = await axios.post(`${baseUrl}/api/post/add_tags`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      console.log("handleDelete response =====>", response.data);
+      const response = await axios.post(
+        `${baseUrl}/api/post/add_tags`,
+        { name },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      console.log("handleDelete response =====>", response.data.data[0]);
+
+      if (response.status == 200) {
+        const data = response.data;
+        handleTags(data.data[0]);
+      } else {
+        toast.error("Something went wrong");
+      }
     } catch (e) {
       toast.error("Something went wrong");
     }
@@ -204,6 +224,13 @@ export default function MySparks() {
     } else {
       setSelectedTags([...selectedTags, { code: i.code, name: i.name }]);
     }
+    setSearchTag("");
+  };
+
+  const handleBlur = (e) => {
+    setTimeout(() => {
+      setIsInputFocused(false);
+    }, 100);
   };
 
   useEffect(() => {
@@ -234,8 +261,6 @@ export default function MySparks() {
   if (status === "unauthenticated") {
     Router.push("/");
   }
-
-  console.log("selectedTags ==>", selectedTags);
 
   return (
     <main className="p-3">
@@ -364,7 +389,7 @@ export default function MySparks() {
             </div> */}
 
               <div className="flex flex-col" style={{ flex: 1 }}>
-                <div>
+                {/* <div>
                   <label className="block">Select Category</label>
                   <select
                     className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
@@ -378,42 +403,77 @@ export default function MySparks() {
                     <option value="productivity">Productivity</option>
                     <option value="workLifeBalance">Work-life balance</option>
                   </select>
-                </div>
-                {/* <button onClick={addTags}>Add Tags</button> */}
-                <div className="relative">
-                  <label className="block">Select Tags</label>
+                </div> */}
 
+                <div className="flex items-center gap-1">
+                  {selectedTags.map((item) => {
+                    return (
+                      <button
+                        className="flex items-center bg-blue-300 hover:bg-red-400 rounded-md p-1"
+                        onClick={() => handleTags(item)}
+                      >
+                        {item.name} <IoClose />
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="relative" onBlur={handleBlur}>
+                  <label className="block">Select Tags</label>
                   <input
                     type="text"
                     value={searchTag}
                     onChange={(e) => setSearchTag(e.target.value)}
+                    onFocus={() => setIsInputFocused(true)}
+                    // onBlur={() => setIsInputFocused(false)}
                     className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
                     placeholder="Search Tag"
                   />
-                  <div className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[65px]">
-                    {tagList?.map((i, ix) => {
-                      return (
-                        <div
-                          className="block hover:bg-blue-900 hover:text-white cursor-pointer  px-2 flex items-center"
-                          key={ix}
-                        >
-                          <input
-                            type="checkbox"
-                            id={i.code}
-                            name={i.code}
-                            value={i.code}
-                            checked={selectedTags.some(
-                              (item) => item.code === i.code
-                            )}
-                            onChange={() => handleTags(i)}
-                          />
-                          <label htmlFor={i.code} className="p-2 w-full block">
-                            {i.name}
-                          </label>
+                  {isInputFocused && (
+                    <div
+                      className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[67px]"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                      }}
+                    >
+                      {tagList.length > 0 ? (
+                        tagList?.map((i, ix) => {
+                          return (
+                            <div
+                              className="block hover:bg-blue-900 hover:text-white cursor-pointer  px-2 flex items-center"
+                              key={ix}
+                            >
+                              <input
+                                type="checkbox"
+                                id={i.code}
+                                name={i.code}
+                                value={i.code}
+                                checked={selectedTags.some(
+                                  (item) => item.code === i.code
+                                )}
+                                onChange={() => handleTags(i)}
+                              />
+                              <label
+                                htmlFor={i.code}
+                                className="p-2 w-full block"
+                              >
+                                {i.name}
+                              </label>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div className="block cursor-pointer  px-2 flex items-center">
+                          {searchTag}{" "}
+                          <button
+                            className="ml-2 hover:bg-blue-900 hover:text-white rounded py-1 px-3"
+                            onClick={() => addTags(searchTag)}
+                          >
+                            Add Tag
+                          </button>
                         </div>
-                      );
-                    })}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label>Spark Title</label>

@@ -176,6 +176,13 @@ export default function Post() {
                 <AiOutlineDollarCircle /> {postData?.tip}
               </span>
             </div>
+            <div className="flex items-center gap-2 my-3">
+            Tags :
+            {postData?.tags?.map((item)=>{
+              return(
+                <div className="bg-blue-200 rounded px-3">{item.name}</div>
+              )
+            })} </div>
             <div>{postData?.description}</div>
           </div>
           <div style={{ flex: 1 }}>

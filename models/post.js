@@ -6,6 +6,8 @@ const postSchema = new mongoose.Schema(
     description: String,
     category: String,
     userId: String,
+    tags: [{ code: String, name: String }],
+
     likeCount: { type: String, default: "0" },
     isLiked: { type: Boolean, default: false },
     isDisliked: { type: Boolean, default: false },

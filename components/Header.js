@@ -12,7 +12,7 @@ export default function Header() {
   return (
     <>
       <Loader loading={loading} />
-      <header className="fixed top-0 w-full h-[76px] border-b bg-white">
+      <header className="fixed top-0 w-full h-[76px] border-b bg-white z-50">
         {/* Mobile menu */}
         <div
           id="navMenu"
@@ -90,6 +90,15 @@ export default function Header() {
             <div className="p-8">
               <button className="text-lg font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5">
                 Subscribe
+              </button>
+              <button
+                onClick={() => {
+                  setLoading(true);
+                  signIn("google");
+                }}
+                className="text-lg font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5"
+              >
+                Sign In
               </button>
             </div>
           </div>

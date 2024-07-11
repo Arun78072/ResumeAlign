@@ -4,6 +4,7 @@ import User from "@/models/user";
 import checkAuth from "../middleware/checkAuth";
 import LikeDislike from "@/models/likeDislike";
 import Tag from "@/models/tag";
+import axios from "axios";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -93,19 +94,40 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "post_spark") {
     try {
-      const { title, description, category, image } = req.body;
+      const { title, description, category, image, tags } = req.body;
       const userId = req.user.id;
+
+      // Create new post
       const newTopic = await Post.create({
         title,
         description,
         category,
         image,
         userId,
+        tags,
       });
+
+      const access_codes = tags.map((tag) => tag.code);
+      await axios.post(
+        "https://neo.sdnaprod.com/spark-backend/text/process_text",
+        {
+          user_id: userId,
+          post_id: newTopic._id.toString(),
+          text: {
+            Title: title,
+            Category: category || "",
+            Image_URL: image,
+            Description: description,
+          },
+          access_codes,
+        }
+      );
+
       res
         .status(201)
         .json({ message: "Topic Created", topic: newTopic, status: 201 });
     } catch (error) {
+      // Handle errors
       console.error("Error creating topic:", error);
       res
         .status(500)
@@ -241,14 +263,13 @@ export default async function handler(req, res) {
         return res.status(401).json({ error: "User not authenticated" });
       }
       const { search_query } = req.body;
-      let query = {}; 
+      let query = {};
       if (search_query) {
         query = {
           name: { $regex: search_query, $options: "i" },
         };
       }
-      const tagList = await Tag.find(query);
-      console.log('search_query999 ===>',search_query,tagList)
+      const tagList = await Tag.find(query).limit(10);
       res.status(200).json({
         status: 200,
         data: tagList,
@@ -261,21 +282,17 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "add_tags") {
     try {
-      // const userId = req.user.id;
-
-      // const {name} = req.body
-      // console.log('name',name)
+      if (!req.user.id) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { name } = req.body;
+      const tagLength = await Tag.findOne({}, {}, { sort: { code: -1 } });
       const newTags = await Tag.create([
-        { name: "Animal", code: 100 },
-        { name: "Wildlife", code: 101 },
-        { name: "Nature", code: 102 },
+        { name, code: Number(tagLength.code) + 1 },
       ]);
-
-      console.log("newTags", newTags);
-
       res.status(200).json({
         status: 200,
-        // data: tags,
+        data: newTags,
       });
     } catch (error) {
       console.error("Error updating post:", error);
