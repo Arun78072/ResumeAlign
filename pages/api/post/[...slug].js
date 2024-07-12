@@ -5,6 +5,7 @@ import checkAuth from "../middleware/checkAuth";
 import LikeDislike from "@/models/likeDislike";
 import Tag from "@/models/tag";
 import axios from "axios";
+import { backendUrl } from "@/utils";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -32,6 +33,9 @@ export default async function handler(req, res) {
   } else if (slug[0] === "spark") {
     try {
       const { sparkId } = req.query;
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
       const userId = req.user.id;
       const posts = await Post.findOne({
         _id: sparkId,
@@ -96,36 +100,41 @@ export default async function handler(req, res) {
     try {
       const { title, description, category, image, tags } = req.body;
       const userId = req.user.id;
-
-      // Create new post
       const newTopic = await Post.create({
         title,
         description,
         category,
         image,
         userId,
+
         tags,
       });
-
-      const access_codes = tags.map((tag) => tag.code);
-      await axios.post(
-        "https://neo.sdnaprod.com/spark-backend/text/process_text",
-        {
-          user_id: userId,
-          post_id: newTopic._id.toString(),
-          text: {
-            Title: title,
-            Category: category || "",
-            Image_URL: image,
-            Description: description,
-          },
-          access_codes,
-        }
-      );
 
       res
         .status(201)
         .json({ message: "Topic Created", topic: newTopic, status: 201 });
+
+      const access_codes = tags.map((tag) => tag.code);
+      const processSpark = await axios.post(`${backendUrl}/text/process_text`, {
+        user_id: userId,
+        post_id: newTopic._id.toString(),
+        text: {
+          Title: title,
+          Category: category || "",
+          Image_URL: image,
+          Description: description,
+        },
+        access_codes,
+      });
+      console.log('processSpark ====> ',processSpark)
+      if (processSpark.status === 200) {
+        await Post.findOneAndUpdate(
+          { _id: newTopic._id.toString() },
+          {
+            isProcessed: true,
+          }
+        );
+      }
     } catch (error) {
       // Handle errors
       console.error("Error creating topic:", error);
@@ -240,22 +249,37 @@ export default async function handler(req, res) {
     try {
       const { spark_id } = req.body;
       const userId = req.user.id;
-      const findPost = await Post.deleteOne({
-        _id: spark_id,
-        userId,
-      });
+
+      // Find and delete the post
+      const findPost = await Post.findOneAndDelete({ _id: spark_id, userId });
       if (!findPost) {
         return res.status(404).json({ error: "Post not found" });
       }
+      console.log("Post delete successfully:", { userId, spark_id });
+      const delResponse = await axios.delete(
+        `${backendUrl}/delete/delete_chunks`,
+        {
+          data: {
+            user_id: userId,
+            post_id: spark_id,
+          },
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      console.log("External delete response:", delResponse.data);
+
+      // Send success response
       res.status(200).json({
-        message: "Post updated successfully",
+        message: "Post deleted successfully",
         postDelete: true,
       });
     } catch (error) {
-      console.error("Error updating post:", error);
+      console.error("Error deleting post:", error);
       res
         .status(500)
-        .json({ error: "Something went wrong while updating the post" });
+        .json({ error: "Something went wrong while deleting the post" });
     }
   } else if (slug[0] === "search_tags") {
     try {

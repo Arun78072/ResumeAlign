@@ -38,10 +38,14 @@ export default function Post() {
         setLoading(false);
       }
     } catch (e) {
-      console.log("Error fetching posts:", e);
+      if(e?.response?.data?.error == "User not authenticated"){
+        toast.error("User not authenticated");
+      }
+     else{
       setLoading(false);
       toast.error("Something went wrong");
-      router.push("/my-sparks");
+     }
+      router.push("/");
     }
   };
 
@@ -189,7 +193,7 @@ export default function Post() {
             <img
               src={postData?.image}
               // src={"assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"}
-              className="rounded-lg"
+              className="rounded-lg h-full object-cover"
             />
           </div>
         </div>
