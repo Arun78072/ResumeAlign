@@ -184,12 +184,14 @@ export default function MySparks() {
   };
 
   const editForm = (item) => {
+    console.log("item =========>", item);
     setFormData({
       title: item.title,
       category: item.category,
       description: item.description,
       image: item.image,
     });
+    setSelectedTags(item.tags);
     setEditFormId(item._id);
     setActiveScreen("edit_spark");
   };
@@ -266,7 +268,7 @@ export default function MySparks() {
     <main className="p-3">
       {activeScreen === "my_spark" ? (
         <section className="w-full mt-32 my-5">
-          <div className="max-w-screen-lg mx-auto">
+          <div className="max-w-screen-lg mx-auto min-h-[60vh]">
             <h1 className="font-semibold ml-6 text-3xl">My Sparks</h1>
             <div className="flex gap-3 items-center mt-5">
               <input
@@ -405,75 +407,78 @@ export default function MySparks() {
                   </select>
                 </div> */}
 
-                <div className="flex items-center gap-1">
-                  {selectedTags.map((item) => {
-                    return (
-                      <button
-                        className="flex items-center bg-blue-300 hover:bg-red-400 rounded-md p-1"
-                        onClick={() => handleTags(item)}
-                      >
-                        {item.name} <IoClose />
-                      </button>
-                    );
-                  })}
-                </div>
                 <div className="relative" onBlur={handleBlur}>
                   <label className="block">Select Tags</label>
-                  <input
-                    type="text"
-                    value={searchTag}
-                    onChange={(e) => setSearchTag(e.target.value)}
-                    onFocus={() => setIsInputFocused(true)}
-                    // onBlur={() => setIsInputFocused(false)}
-                    className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
-                    placeholder="Search Tag"
-                  />
-                  {isInputFocused && (
-                    <div
-                      className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[67px]"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                      }}
-                    >
-                      {tagList.length > 0 ? (
-                        tagList?.map((i, ix) => {
-                          return (
-                            <div
-                              className="block hover:bg-blue-900 hover:text-white cursor-pointer  px-2 flex items-center"
-                              key={ix}
-                            >
-                              <input
-                                type="checkbox"
-                                id={i.code}
-                                name={i.code}
-                                value={i.code}
-                                checked={selectedTags.some(
-                                  (item) => item.code === i.code
-                                )}
-                                onChange={() => handleTags(i)}
-                              />
-                              <label
-                                htmlFor={i.code}
-                                className="p-2 w-full block"
+                  <div className="flex items-center gap-1">
+                    {selectedTags.map((item) => {
+                      return (
+                        <button
+                          className="flex items-center bg-blue-300 hover:bg-red-400 rounded-md p-1"
+                          onClick={() => handleTags(item)}
+                        >
+                          {item.name} <IoClose />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={searchTag}
+                      onChange={(e) => setSearchTag(e.target.value)}
+                      onFocus={() => setIsInputFocused(true)}
+                      // onBlur={() => setIsInputFocused(false)}
+                      className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+                      placeholder="Search Tag"
+                    />
+                    {isInputFocused && (
+                      <div
+                        className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[36px]"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                        }}
+                      >
+                        {tagList.length > 0 ? (
+                          tagList?.map((i, ix) => {
+                            return (
+                              <div
+                                className="block hover:bg-blue-900 hover:text-white cursor-pointer  px-2 flex items-center"
+                                key={ix}
                               >
-                                {i.name}
-                              </label>
-                            </div>
-                          );
-                        })
-                      ) : (
-                        <div className="block cursor-pointer  px-2 flex items-center">
-                          {searchTag}{" "}
-                          <button
-                            className="ml-2 hover:bg-blue-900 hover:text-white rounded py-1 px-3"
-                            onClick={() => addTags(searchTag)}
-                          >
-                            Add Tag
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                                <input
+                                  type="checkbox"
+                                  id={i.code}
+                                  name={i.code}
+                                  value={i.code}
+                                  checked={selectedTags.some(
+                                    (item) => item.code === i.code
+                                  )}
+                                  onChange={() => handleTags(i)}
+                                />
+                                <label
+                                  htmlFor={i.code}
+                                  className="p-2 w-full block"
+                                >
+                                  {i.name}
+                                </label>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div className="block cursor-pointer  px-2 flex items-center">
+                            {searchTag}{" "}
+                            <button
+                              className="ml-2 hover:bg-blue-900 hover:text-white rounded py-1 px-3"
+                              onClick={() => addTags(searchTag)}
+                            >
+                              Add Tag
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label>Spark Title</label>

@@ -106,7 +106,6 @@ export default async function handler(req, res) {
         category,
         image,
         userId,
-
         tags,
       });
 
@@ -126,7 +125,7 @@ export default async function handler(req, res) {
         },
         access_codes,
       });
-      console.log('processSpark ====> ',processSpark)
+      console.log("processSpark ====> ", processSpark);
       if (processSpark.status === 200) {
         await Post.findOneAndUpdate(
           { _id: newTopic._id.toString() },
@@ -144,7 +143,7 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "edit_spark") {
     try {
-      const { title, description, category, image, id } = req.body;
+      const { title, description, category, image, id, tags } = req.body;
       const userId = req.user.id;
       const newTopic = await Post.findOneAndUpdate(
         { _id: id, userId },
@@ -154,12 +153,28 @@ export default async function handler(req, res) {
           category,
           image,
           userId,
+          tags,
         },
         { new: true }
       );
       res
         .status(201)
         .json({ message: "Topic Created", topic: newTopic, status: 201 });
+
+      const access_codes = tags.map((tag) => tag.code);
+
+      const updateSpark = await axios.put(`${backendUrl}/update/update_chunk`, {
+        user_id: userId,
+        post_id: id,
+        text: {
+          Title: title,
+          Category: category || "",
+          Image_URL: image,
+          Description: description,
+        },
+        access_codes,
+      });
+      console.log("updateSpark ====> ", updateSpark.status);
     } catch (error) {
       console.error("Error creating topic:", error);
       res
@@ -256,6 +271,11 @@ export default async function handler(req, res) {
         return res.status(404).json({ error: "Post not found" });
       }
       console.log("Post delete successfully:", { userId, spark_id });
+      // Send success response
+      res.status(200).json({
+        message: "Post deleted successfully",
+        postDelete: true,
+      });
       const delResponse = await axios.delete(
         `${backendUrl}/delete/delete_chunks`,
         {
@@ -269,12 +289,6 @@ export default async function handler(req, res) {
         }
       );
       console.log("External delete response:", delResponse.data);
-
-      // Send success response
-      res.status(200).json({
-        message: "Post deleted successfully",
-        postDelete: true,
-      });
     } catch (error) {
       console.error("Error deleting post:", error);
       res
@@ -297,6 +311,33 @@ export default async function handler(req, res) {
       res.status(200).json({
         status: 200,
         data: tagList,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "semantic_search") {
+    try {
+      if (!req.user.id) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { search_query } = req.body;
+
+      const searchSpark = await axios.post(
+        `${backendUrl}/search/semantic_search`,
+        {
+          query: search_query,
+          user_id: req.user.id,
+          access_codes: ["103", "102"],
+        }
+      );
+      console.log("searchSpark ======>", searchSpark.data);
+
+      res.status(200).json({
+        status: 200,
+        data: searchSpark,
       });
     } catch (error) {
       console.error("Error updating post:", error);
