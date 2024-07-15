@@ -200,9 +200,9 @@ export default function Post() {
             </div>
             <div className="flex items-center gap-2 my-3">
             Tags :
-            {postData?.tags?.map((item)=>{
+            {postData?.tags?.map((item,ix)=>{
               return(
-                <div className="bg-blue-200 rounded px-3">{item.name}</div>
+                <div className="bg-blue-200 rounded px-3" key={ix}>{item.name}</div>
               )
             })} </div>
             <div>{postData?.description}</div>
