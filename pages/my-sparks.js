@@ -410,9 +410,10 @@ export default function MySparks() {
                 <div className="relative" onBlur={handleBlur}>
                   <label className="block">Select Tags</label>
                   <div className="flex items-center gap-1">
-                    {selectedTags.map((item) => {
+                    {selectedTags.map((item, ix) => {
                       return (
                         <button
+                          key={ix}
                           className="flex items-center bg-blue-300 hover:bg-red-400 rounded-md p-1"
                           onClick={() => handleTags(item)}
                         >
