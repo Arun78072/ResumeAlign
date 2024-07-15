@@ -108,12 +108,29 @@ export default function Post() {
       toast.error("Something went wrong");
     }
   };
+  const handleVotes = async ()=>{
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/handle_vote`,
+        {postId: postData._id },
+        { headers: { "Content-Type": "application/json" } }
+      );
+      console.log('handleVotes response ================>',response)
+    
+    } catch (e) {
+      setLoading(false);
+      toast.error("Something went wrong");
+    }
+
+  }
 
   useEffect(() => {
     if (slug) {
       getBlogDetails(slug);
     }
   }, [slug]);
+
+  console.log('postData',postData)
 
   return (
     <main>
@@ -122,6 +139,7 @@ export default function Post() {
         <div>
           <h1 className="font-medium text-6xl">{postData?.title}</h1>
         </div>
+        {/* <button onClick={handleVotes}>Vote </button> */}
 
         <div className="flex gap-4 mt-7 flex-col-reverse lg:flex-row">
           <div style={{ flex: 2 }}>

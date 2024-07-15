@@ -365,6 +365,26 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while updating the post" });
     }
+  } else if (slug[0] === "handle_vote") {
+    try {
+      if (!req.user.id) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { name } = req.body;
+      const tagLength = await Tag.findOne({}, {}, { sort: { code: -1 } });
+      const newTags = await Tag.create([
+        { name, code: Number(tagLength.code) + 1 },
+      ]);
+      res.status(200).json({
+        status: 200,
+        data: newTags,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
   } else {
     res.status(405).json({ message: "Method Not Allowed" });
   }

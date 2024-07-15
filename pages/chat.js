@@ -5,14 +5,23 @@ import { LuSendHorizonal } from "react-icons/lu";
 import { useState } from "react";
 import axios from "axios";
 import { baseUrl } from "@/utils";
+import { useSession } from "next-auth/react";
+
 export default function Chat() {
+  const { data: session } = useSession();
+  const [loader, setLoader] = useState(false);
   const [searchString, setSearchString] = useState("");
   const [messageData, setMessageData] = useState([
-    { id: 1, message: "What is the definition of KYC?", isUser: true },
-    { id: 2, message: "KYC Stands for Know Your Customer", isUser: false },
+    // { id: 1, message: "What is the definition of KYC?", isUser: true },
+    // {
+    //   id: 2,
+    //   message: "KYC Stands for Know Your Customer",
+    //   isUser: false,
+    // },
   ]);
+  const [streamData, setStreamData] = useState([]);
+
   const searchCode = async (query) => {
-    console.log("query ========>", query);
     setMessageData([
       ...messageData,
       {
@@ -22,11 +31,16 @@ export default function Chat() {
       },
     ]);
     setSearchString("");
+    setLoader(true);
     try {
+      setLoader(true);
+
       const response = await axios.post(
-        `${baseUrl}/api/post/semantic_search`,
+        `https://neo.sdnaprod.com/spark-backend/search/semantic_search`,
         {
-          search_query: query,
+          query: query,
+          user_id: session.user.id,
+          access_codes: ["103", "102"],
         },
         {
           headers: {
@@ -34,20 +48,74 @@ export default function Chat() {
           },
         }
       );
-      console.log("searchCode resp ======>", response);
+      console.log("searchCode response =====>", response.data[0]);
+      if (
+        response?.data[0]?.error &&
+        response?.data[0]?.error.includes("404 Client Error")
+      ) {
+        setMessageData([
+          ...messageData,
+          {
+            id: messageData.length + 1,
+            message: query,
+            isUser: true,
+          },
+          {
+            id: messageData.length + 2,
+            message: "Salad is not running",
+            isUser: false,
+          },
+        ]);
+        setLoader(false);
+      } else if (response.status == 200) {
+        const messageResponse = response.data;
+        console.log("messageResponse ==========> ", messageResponse);
+
+        await Promise.all(
+          messageResponse.map(
+            (item, index) =>
+              new Promise((resolve) => {
+                setTimeout(() => {
+                  setStreamData((prevResponses) => [
+                    ...prevResponses,
+                    item.response.replace(/\n/g, "<br/>"),
+                  ]);
+                  resolve();
+                }, index * 100);
+              })
+          )
+        );
+
+        setMessageData([
+          ...messageData,
+          {
+            id: messageData.length + 1,
+            message: query,
+            isUser: true,
+          },
+          {
+            id: messageData.length + 2,
+            message: messageResponse
+              .map((item) => item.response.replace(/\n/g, "<br/>"))
+              .join(""),
+            isUser: false,
+          },
+        ]);
+
+        setLoader(false);
+        setStreamData([]);
+      }
     } catch (e) {
       console.log("error ====>", e);
     }
   };
+
   return (
     <main>
-      <section className="w-full mt-32 my-5">
+      <section className="w-full mt-32 my-5 px-3">
         <div className="max-w-screen-lg mx-auto min-h-[60vh] flex flex-col">
           <h1 className="font-semibold ml-6 text-3xl">Chat</h1>
           <div className="p-3 flex-1">
-            {/* <span className="text-center text-[#828282] block text-base">
-              Nov 30, 2023, 9:41 AM
-            </span> */}
             {messageData?.map((i, ix) => {
               return (
                 <div
@@ -55,18 +123,32 @@ export default function Chat() {
                   className={
                     i.isUser
                       ? "bg-black text-white max-w-[400px] w-fit ml-auto my-3 p-3 rounded-custom1"
-                      : "bg-[#E0E0E0] text-[#000] max-w-[400px] w-fit my-3 p-3 rounded-custom"
+                      : "bg-[#E0E0E0] text-[#000] max-w-[70%] w-fit my-3 p-3 rounded-custom"
                   }
                 >
-                  {i.message}
+                  <div dangerouslySetInnerHTML={{ __html: i.message }} />
                 </div>
               );
             })}
+            {loader && (
+              <div
+                className={
+                  "bg-[#E0E0E0] text-[#000] max-w-[70%] w-fit my-3 p-3 rounded-custom flex items-center flex-wrap"
+                }
+              >
+                <div className="flex flex-wrap">
+                  <div
+                    dangerouslySetInnerHTML={{ __html: streamData.join("") }}
+                  />
+                  <div className="chat_loader ml-2"></div>
+                </div>
+              </div>
+            )}
           </div>
           <div className="border flex items-center gap-2 rounded-lg overflow-hidden pr-2">
             <input
               type="text"
-              className="p-2 grow"
+              className="p-2 grow rounded-xl"
               placeholder="Enter your message"
               value={searchString}
               onChange={(e) => setSearchString(e.target.value)}
