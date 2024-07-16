@@ -197,7 +197,7 @@ export default function Chat() {
           </div>
         </div>
       </section>
-      {/* <div className="absolute rounded-full bg-red-400 p-3 right-7 bottom-20"><FaArrowDown /></div> */}
+      
     </main>
   );
 }
