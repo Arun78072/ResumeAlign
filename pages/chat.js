@@ -7,7 +7,7 @@ import axios from "axios";
 import { baseUrl } from "@/utils";
 import { useSession } from "next-auth/react";
 import Router from "next/router";
-import { TestResponse } from "./TestResp";
+
 import { FaArrowDown } from "react-icons/fa";
 
 export default function Chat() {
@@ -72,7 +72,6 @@ export default function Chat() {
       } else if (response.status == 200) {
       const messageResponse = response.data;
 
-      // const messageResponse = TestResponse;
       console.log("messageResponse ==========> ", messageResponse);
 
       await Promise.all(
