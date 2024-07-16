@@ -20,7 +20,7 @@ export default function Home() {
       });
       if (response.status == 200) {
         const data = response.data;
-        setPostData(data.data);
+        setPostData(data.data.reverse());
         setLoading(false);
       } else {
         toast.error("Something went wrong");

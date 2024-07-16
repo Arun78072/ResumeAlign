@@ -6,19 +6,21 @@ import { useState } from "react";
 import axios from "axios";
 import { baseUrl } from "@/utils";
 import { useSession } from "next-auth/react";
+import Router from "next/router";
+import { TestResponse } from "./TestResp";
+import { FaArrowDown } from "react-icons/fa";
 
 export default function Chat() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+
+  // If user is not Loged in
+  if (status === "unauthenticated") {
+    Router.push("/");
+  }
+
   const [loader, setLoader] = useState(false);
   const [searchString, setSearchString] = useState("");
-  const [messageData, setMessageData] = useState([
-    // { id: 1, message: "What is the definition of KYC?", isUser: true },
-    // {
-    //   id: 2,
-    //   message: "KYC Stands for Know Your Customer",
-    //   isUser: false,
-    // },
-  ]);
+  const [messageData, setMessageData] = useState([]);
   const [streamData, setStreamData] = useState([]);
 
   const searchCode = async (query) => {
@@ -68,42 +70,58 @@ export default function Chat() {
         ]);
         setLoader(false);
       } else if (response.status == 200) {
-        const messageResponse = response.data;
-        console.log("messageResponse ==========> ", messageResponse);
+      const messageResponse = response.data;
 
-        await Promise.all(
-          messageResponse.map(
-            (item, index) =>
-              new Promise((resolve) => {
-                setTimeout(() => {
-                  setStreamData((prevResponses) => [
-                    ...prevResponses,
-                    item.response.replace(/\n/g, "<br/>"),
-                  ]);
-                  resolve();
-                }, index * 100);
-              })
-          )
-        );
+      // const messageResponse = TestResponse;
+      console.log("messageResponse ==========> ", messageResponse);
 
-        setMessageData([
-          ...messageData,
-          {
-            id: messageData.length + 1,
-            message: query,
-            isUser: true,
-          },
-          {
-            id: messageData.length + 2,
-            message: messageResponse
-              .map((item) => item.response.replace(/\n/g, "<br/>"))
-              .join(""),
-            isUser: false,
-          },
-        ]);
+      await Promise.all(
+        messageResponse.map(
+          (item, index) =>
+            new Promise((resolve) => {
+              setTimeout(() => {
+                // Replace ** with <b> tags and newline characters with <br/>
+                const formattedResponse = item.response
+                  .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+                  .replace(/\n/g, "<br/>");
+      
+                setStreamData((prevResponses) => [
+                  ...prevResponses,
+                  formattedResponse,
+                ]);
+      
+                resolve();
+              }, index * 100); // Adjust the timeout as needed
+            })
+        )
+      );
+      
 
-        setLoader(false);
-        setStreamData([]);
+      setMessageData([
+        ...messageData,
+        {
+          id: messageData.length + 1,
+          message: query,
+          isUser: true,
+        },
+        {
+          id: messageData.length + 2,
+          message: messageResponse
+            .map((item) => {
+              let modifiedResponse = item.response.replace(
+                /\*\*(.*?)\*\*/g,
+                "<b>$1</b>"
+              );
+              modifiedResponse = modifiedResponse.replace(/\n/g, "<br/>");
+              return modifiedResponse;
+            })
+            .join(""),
+          isUser: false,
+        },
+      ]);
+
+      setLoader(false);
+      setStreamData([]);
       }
     } catch (e) {
       console.log("error ====>", e);
@@ -111,7 +129,7 @@ export default function Chat() {
   };
 
   return (
-    <main>
+    <main className="relative">
       <section className="w-full mt-32 my-5 px-3">
         <div className="max-w-screen-lg mx-auto min-h-[60vh] flex flex-col">
           <h1 className="font-semibold ml-6 text-3xl">Chat</h1>
@@ -136,7 +154,7 @@ export default function Chat() {
                   "bg-[#E0E0E0] text-[#000] max-w-[70%] w-fit my-3 p-3 rounded-custom flex items-center flex-wrap"
                 }
               >
-                <div className="flex flex-wrap">
+                <div className="">
                   <div
                     dangerouslySetInnerHTML={{ __html: streamData.join("") }}
                   />
@@ -179,6 +197,7 @@ export default function Chat() {
           </div>
         </div>
       </section>
+      {/* <div className="absolute rounded-full bg-red-400 p-3 right-7 bottom-20"><FaArrowDown /></div> */}
     </main>
   );
 }

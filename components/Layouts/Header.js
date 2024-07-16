@@ -3,7 +3,7 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { IoClose } from "react-icons/io5";
 
 import Link from "next/link";
-import Loader from "./Loader";
+import Loader from "../Loader";
 export default function Header() {
   const [menuBox, setMenuBox] = useState(false);
   const [loading, setLoading] = useState(false);

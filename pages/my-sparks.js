@@ -11,6 +11,7 @@ import { BiSolidEdit } from "react-icons/bi";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { useSession, getSession } from "next-auth/react";
 import ConfirmationBox from "@/components/ConfirmationBox";
+import Loader from "@/components/Loader";
 export default function MySparks() {
   const { data: session, status } = useSession();
   const [searchQuery, setSearchQuery] = useState(undefined);
@@ -20,6 +21,15 @@ export default function MySparks() {
     description: "",
     image: "",
   });
+  const [error, setError] = useState({
+    title: "",
+    category: "",
+    description: "",
+    image: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+
   const [posts, setPosts] = useState([]);
   const [activeScreen, setActiveScreen] = useState("my_spark");
   const [editFormId, setEditFormId] = useState("");
@@ -41,7 +51,7 @@ export default function MySparks() {
       });
       if (response.status == 200) {
         const data = response.data;
-        setPosts(data.data);
+        setPosts(data.data.reverse());
       } else {
         toast.error("Something went wrong");
       }
@@ -119,7 +129,6 @@ export default function MySparks() {
       );
       if (response.status == 200) {
         const data = response.data;
-        console.log("searchTags data ======> ", data);
         setTagList(data.data);
       } else {
         toast.error("Something went wrong");
@@ -130,7 +139,37 @@ export default function MySparks() {
   };
 
   const SubmitBlog = async () => {
+    let hasError = false;
+
+    if (formData.title.length < 2) {
+      setError((prevError) => ({
+        ...prevError,
+        title: "Spark Title is required",
+      }));
+      hasError = true;
+    }
+
+    if (formData.image.length < 2) {
+      setError((prevError) => ({
+        ...prevError,
+        image: "Image Url is required",
+      }));
+      hasError = true;
+    }
+
+    if (formData.description.length < 2) {
+      setError((prevError) => ({
+        ...prevError,
+        description: "Body is required",
+      }));
+      hasError = true;
+    }
+
+    if (hasError) {
+      return;
+    }
     try {
+      setLoading(true)
       const data = {
         title: formData.title,
         description: formData.description,
@@ -178,7 +217,10 @@ export default function MySparks() {
         console.error("Failed to create post:", response.statusText);
         toast.error("Something Went Wrong");
       }
+      setLoading(false)
     } catch (e) {
+      setLoading(false)
+      toast.error('Something Went Wrong')
       console.log("Error Submit blog ", e);
     }
   };
@@ -266,6 +308,8 @@ export default function MySparks() {
 
   return (
     <main className="p-3">
+      <Loader loading={loading} />
+
       {activeScreen === "my_spark" ? (
         <section className="w-full mt-32 my-5">
           <div className="max-w-screen-lg mx-auto min-h-[60vh]">
@@ -312,7 +356,7 @@ export default function MySparks() {
                         <Link href={`/${row._id}`}>{row.title}</Link>
                       </td>
                       <td className="text-left py-2 px-4">
-                        {row?.votes || 0}{" "}
+                        {row?.voteCount || 0}{" "}
                       </td>
                       <td className="text-left py-2 px-4">
                         {row?.comments || 0}
@@ -429,10 +473,10 @@ export default function MySparks() {
                       value={searchTag}
                       onChange={(e) => setSearchTag(e.target.value)}
                       onFocus={() => setIsInputFocused(true)}
-                      // onBlur={() => setIsInputFocused(false)}
                       className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
                       placeholder="Search Tag"
                     />
+
                     {isInputFocused && (
                       <div
                         className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[36px]"
@@ -482,7 +526,7 @@ export default function MySparks() {
                   </div>
                 </div>
                 <div>
-                  <label>Spark Title</label>
+                  <label>Spark Title *</label>
                   <input
                     type="text"
                     value={formData.title}
@@ -492,9 +536,10 @@ export default function MySparks() {
                     className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
                     placeholder="Give your spark a title"
                   />
+                  <p className="text-xs text-red-500">{error.title}</p>
                 </div>
                 <div>
-                  <label>Image Link</label>
+                  <label>Image Link *</label>
                   <input
                     type="text"
                     value={formData.image}
@@ -504,9 +549,10 @@ export default function MySparks() {
                     className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
                     placeholder="Paste a link to your spark featured image"
                   />
+                  <p className="text-xs text-red-500">{error.image}</p>
                 </div>
                 <div>
-                  <label>Body</label>
+                  <label>Body *</label>
                   <textarea
                     value={formData.description}
                     onChange={(e) =>
@@ -516,9 +562,10 @@ export default function MySparks() {
                     placeholder="Body text for your Spark. You can use mark down"
                     rows="5"
                   />
+                  <p className="text-xs text-red-500">{error.description}</p>
                 </div>
                 <button
-                  className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+                  className="mt-4 w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
                   onClick={SubmitBlog}
                 >
                   Save changes

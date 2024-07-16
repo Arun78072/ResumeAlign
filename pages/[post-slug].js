@@ -12,6 +12,7 @@ import { baseUrl } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
 import { AiOutlineLike } from "react-icons/ai";
+import { FaHeart } from "react-icons/fa";
 
 export default function Post() {
   const [postData, setPostData] = useState({});
@@ -38,23 +39,22 @@ export default function Post() {
         setLoading(false);
       }
     } catch (e) {
-      if(e?.response?.data?.error == "User not authenticated"){
+      if (e?.response?.data?.error == "User not authenticated") {
         toast.error("User not authenticated");
+      } else {
+        setLoading(false);
+        toast.error("Something went wrong");
       }
-     else{
-      setLoading(false);
-      toast.error("Something went wrong");
-     }
       router.push("/");
     }
   };
 
-  // For Like Dislike All actions 
+  // For Like Dislike All actions
   const handleAction = async (endpoint, type, id) => {
     try {
       const response = await axios.post(
         `${baseUrl}/api/post/like_dislike_action`,
-        { endpoint ,type, id },
+        { endpoint, type, id },
         { headers: { "Content-Type": "application/json" } }
       );
 
@@ -108,29 +108,32 @@ export default function Post() {
       toast.error("Something went wrong");
     }
   };
-  const handleVotes = async ()=>{
+  const handleVotes = async (value) => {
     try {
       const response = await axios.post(
         `${baseUrl}/api/post/handle_vote`,
-        {postId: postData._id },
+        { postId: postData._id },
         { headers: { "Content-Type": "application/json" } }
       );
-      console.log('handleVotes response ================>',response)
-    
+      if (response.status == 200) {
+        setPostData({
+          ...postData,
+          isVoted: !value,
+          voteCount: value ? postData.voteCount - 1 : postData.voteCount + 1,
+        });
+        toast.success("Successfully Update votes");
+      }
     } catch (e) {
       setLoading(false);
       toast.error("Something went wrong");
     }
-
-  }
+  };
 
   useEffect(() => {
     if (slug) {
       getBlogDetails(slug);
     }
   }, [slug]);
-
-  console.log('postData',postData)
 
   return (
     <main>
@@ -139,7 +142,6 @@ export default function Post() {
         <div>
           <h1 className="font-medium text-6xl">{postData?.title}</h1>
         </div>
-        {/* <button onClick={handleVotes}>Vote </button> */}
 
         <div className="flex gap-4 mt-7 flex-col-reverse lg:flex-row">
           <div style={{ flex: 2 }}>
@@ -150,6 +152,17 @@ export default function Post() {
               />
               <h4 className="mr-auto">{postData?.user?.name}</h4>
 
+              <button
+                onClick={() => {
+                  handleVotes(postData.isVoted);
+                }}
+                className={`flex items-center gap-2 ${
+                  postData.isVoted ? "text-red-500" : "text-[#9f9f9f]"
+                }`}
+              >
+                <FaHeart />{" "}
+                <span className="text-black">{postData?.voteCount}</span>
+              </button>
               <span className="flex items-center gap-2">
                 <button
                   className={
@@ -199,19 +212,22 @@ export default function Post() {
               </span>
             </div>
             <div className="flex items-center gap-2 my-3">
-            Tags :
-            {postData?.tags?.map((item,ix)=>{
-              return(
-                <div className="bg-blue-200 rounded px-3" key={ix}>{item.name}</div>
-              )
-            })} </div>
+              Tags :
+              {postData?.tags?.map((item, ix) => {
+                return (
+                  <div className="bg-blue-200 rounded px-3" key={ix}>
+                    {item.name}
+                  </div>
+                );
+              })}{" "}
+            </div>
             <div>{postData?.description}</div>
           </div>
           <div style={{ flex: 1 }}>
             <img
               src={postData?.image}
               // src={"assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"}
-              className="rounded-lg h-full object-cover"
+              className="rounded-lg h-full object-cover max-h-[500px] border"
             />
           </div>
         </div>

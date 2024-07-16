@@ -12,6 +12,8 @@ const postSchema = new mongoose.Schema(
     isLiked: { type: Boolean, default: false },
     isDisliked: { type: Boolean, default: false },
     disLikeCount: { type: String, default: "0" },
+    isVoted: { type: Boolean, default: false },
+    voteCount: { type: Number, default: 0 },
     tip: { type: String, default: "0" },
     image: String,
   },

@@ -1,6 +1,6 @@
-import Footer from "../Footer";
-import Header from "../Header";
+import Footer from "./Footer";
 import { Poppins } from "next/font/google";
+import Header from "./Header";
 
 const poppins = Poppins({
   subsets: ["latin"],

@@ -6,6 +6,7 @@ import LikeDislike from "@/models/likeDislike";
 import Tag from "@/models/tag";
 import axios from "axios";
 import { backendUrl } from "@/utils";
+import Vote from "@/models/vote";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -51,6 +52,8 @@ export default async function handler(req, res) {
         postId: sparkId,
       });
 
+      const findVotes = await Vote.find({ postId: sparkId });
+
       posts.likeCount =
         findLikeCount.filter((item) => item.type === "Like").length || 0;
       posts.disLikeCount =
@@ -65,6 +68,11 @@ export default async function handler(req, res) {
         findLikeCount.filter(
           (item) => item.userId === userId && item.type === "Dislike"
         ).length > 0
+          ? true
+          : false;
+      // posts.voteCount = findVotes.length || 0;
+      posts.isVoted =
+        findVotes.filter((vote) => vote.userId === userId).length > 0
           ? true
           : false;
 
@@ -367,17 +375,37 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "handle_vote") {
     try {
-      if (!req.user.id) {
+      const userId = req.user.id;
+      if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-      const { name } = req.body;
-      const tagLength = await Tag.findOne({}, {}, { sort: { code: -1 } });
-      const newTags = await Tag.create([
-        { name, code: Number(tagLength.code) + 1 },
-      ]);
+      const { postId } = req.body;
+      const vote = await Vote.findOne({ postId, userId });
+      console.log("vote count ========>", vote);
+      let postUpdate;
+      if (!vote) {
+        await Vote.create({ postId, userId });
+        postUpdate = await Post.findOneAndUpdate(
+          { _id: postId },
+          {
+            $inc: { voteCount: 1 },
+          },
+          { new: true }
+        );
+      } else {
+        await Vote.findOneAndDelete({ _id: vote._id });
+        postUpdate = await Post.findOneAndUpdate(
+          { _id: postId },
+          {
+            $inc: { voteCount: -1 },
+          },
+          { new: true }
+        );
+      }
+      console.log("postUpdate =======>", postUpdate);
       res.status(200).json({
         status: 200,
-        data: newTags,
+        message: "Successfully update vote",
       });
     } catch (error) {
       console.error("Error updating post:", error);
