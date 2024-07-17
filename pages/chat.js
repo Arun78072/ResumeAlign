@@ -2,13 +2,16 @@ import { BsMic } from "react-icons/bs";
 import { RiImageLine } from "react-icons/ri";
 import { FiSmile } from "react-icons/fi";
 import { LuSendHorizonal } from "react-icons/lu";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { baseUrl } from "@/utils";
 import { useSession } from "next-auth/react";
 import Router from "next/router";
+import { FaAngleDown } from "react-icons/fa";
 
 import { FaArrowDown } from "react-icons/fa";
+import { toast } from "react-toastify";
+import { IoClose } from "react-icons/io5";
 
 export default function Chat() {
   const { data: session, status } = useSession();
@@ -22,6 +25,10 @@ export default function Chat() {
   const [searchString, setSearchString] = useState("");
   const [messageData, setMessageData] = useState([]);
   const [streamData, setStreamData] = useState([]);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [tagList, setTagList] = useState([]);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [searchTag, setSearchTag] = useState("");
 
   const searchCode = async (query) => {
     setMessageData([
@@ -36,13 +43,12 @@ export default function Chat() {
     setLoader(true);
     try {
       setLoader(true);
-
       const response = await axios.post(
         `https://neo.sdnaprod.com/spark-backend/search/semantic_search`,
         {
           query: query,
           user_id: session.user.id,
-          access_codes: ["103", "102"],
+          access_codes: selectedTags.map((tag) => tag.code) || [],
         },
         {
           headers: {
@@ -70,63 +76,111 @@ export default function Chat() {
         ]);
         setLoader(false);
       } else if (response.status == 200) {
-      const messageResponse = response.data;
+        const messageResponse = response.data;
 
-      console.log("messageResponse ==========> ", messageResponse);
+        console.log("messageResponse ==========> ", messageResponse);
 
-      await Promise.all(
-        messageResponse.map(
-          (item, index) =>
-            new Promise((resolve) => {
-              setTimeout(() => {
-                // Replace ** with <b> tags and newline characters with <br/>
-                const formattedResponse = item.response
-                  .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-                  .replace(/\n/g, "<br/>");
-      
-                setStreamData((prevResponses) => [
-                  ...prevResponses,
-                  formattedResponse,
-                ]);
-      
-                resolve();
-              }, index * 100); // Adjust the timeout as needed
-            })
-        )
-      );
-      
+        await Promise.all(
+          messageResponse.map(
+            (item, index) =>
+              new Promise((resolve) => {
+                setTimeout(() => {
+                  // Replace ** with <b> tags and newline characters with <br/>
+                  const formattedResponse = item.response
+                    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+                    .replace(/\n/g, "<br/>");
 
-      setMessageData([
-        ...messageData,
-        {
-          id: messageData.length + 1,
-          message: query,
-          isUser: true,
-        },
-        {
-          id: messageData.length + 2,
-          message: messageResponse
-            .map((item) => {
-              let modifiedResponse = item.response.replace(
-                /\*\*(.*?)\*\*/g,
-                "<b>$1</b>"
-              );
-              modifiedResponse = modifiedResponse.replace(/\n/g, "<br/>");
-              return modifiedResponse;
-            })
-            .join(""),
-          isUser: false,
-        },
-      ]);
+                  setStreamData((prevResponses) => [
+                    ...prevResponses,
+                    formattedResponse,
+                  ]);
 
-      setLoader(false);
-      setStreamData([]);
+                  resolve();
+                }, index * 100); // Adjust the timeout as needed
+              })
+          )
+        );
+
+        setMessageData([
+          ...messageData,
+          {
+            id: messageData.length + 1,
+            message: query,
+            isUser: true,
+          },
+          {
+            id: messageData.length + 2,
+            message: messageResponse
+              .map((item) => {
+                let modifiedResponse = item.response.replace(
+                  /\*\*(.*?)\*\*/g,
+                  "<b>$1</b>"
+                );
+                modifiedResponse = modifiedResponse.replace(/\n/g, "<br/>");
+                return modifiedResponse;
+              })
+              .join(""),
+            isUser: false,
+          },
+        ]);
+
+        setLoader(false);
+        setStreamData([]);
       }
     } catch (e) {
       console.log("error ====>", e);
     }
   };
 
+  const searchTags = async (value) => {
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/search_tags`,
+        {
+          search_query: value,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.status == 200) {
+        const data = response.data;
+        setTagList(data.data);
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
+      toast.error("Something went wrong");
+    }
+  };
+
+  const handleTags = async (i) => {
+    if (selectedTags.some((item) => item.code === i.code)) {
+      setSelectedTags(selectedTags.filter((item) => item.code !== i.code));
+    } else {
+      setSelectedTags([...selectedTags, { code: i.code, name: i.name }]);
+    }
+    setSearchTag("");
+  };
+
+  const handleBlur = (e) => {
+    setTimeout(() => {
+      setIsInputFocused(false);
+    }, 100);
+  };
+
+  useEffect(() => {
+    if (typeof searchTag == "string") {
+      const searchVal = setTimeout(() => {
+        searchTags(searchTag);
+      }, 500);
+      return () => clearTimeout(searchVal);
+    }
+  }, [searchTag]);
+
+  console.log("selectedTags ==========>", selectedTags);
   return (
     <main className="relative">
       <section className="w-full mt-32 my-5 px-3">
@@ -162,7 +216,71 @@ export default function Chat() {
               </div>
             )}
           </div>
-          <div className="border flex items-center gap-2 rounded-lg overflow-hidden pr-2">
+          <div className="flex items-center gap-1 mb-1 flex-wrap">
+            {selectedTags.map((item, ix) => {
+              return (
+                <button
+                  key={ix}
+                  className="flex items-center bg-blue-300 hover:bg-red-400 rounded-md p-1"
+                  onClick={() => handleTags(item)}
+                >
+                  {item.name} <IoClose />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="border flex items-center gap-2 rounded-lg pr-2">
+            <div className="relative" onBlur={handleBlur}>
+              <div className="relative">
+                <div>
+                  <input
+                    type="text"
+                    value={searchTag}
+                    onChange={(e) => setSearchTag(e.target.value)}
+                    onFocus={() => setIsInputFocused(true)}
+                    className="w-full p-2 rounded-lg block bg-[#eee] focus:outline-none"
+                    placeholder="Search Tag"
+                  />
+                  <span className="absolute right-1 top-1/2 transform -translate-y-1/2 text-[#3f3f3f]">
+                    <FaAngleDown />
+                  </span>
+                </div>
+
+                {isInputFocused && (
+                  <div
+                    className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[36px]"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                    }}
+                  >
+                    {tagList?.map((i, ix) => {
+                      return (
+                        <div
+                          className="block hover:bg-blue-900 hover:text-white cursor-pointer  px-2 flex items-center"
+                          key={ix}
+                        >
+                          <input
+                            type="checkbox"
+                            id={i.code}
+                            name={i.code}
+                            value={i.code}
+                            checked={selectedTags.some(
+                              (item) => item.code === i.code
+                            )}
+                            onChange={() => handleTags(i)}
+                          />
+                          <label htmlFor={i.code} className="p-2 w-full block">
+                            {i.name}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+            <hr />
             <input
               type="text"
               className="p-2 grow rounded-xl"
@@ -196,7 +314,6 @@ export default function Chat() {
           </div>
         </div>
       </section>
-      
     </main>
   );
 }

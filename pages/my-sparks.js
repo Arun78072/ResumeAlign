@@ -453,7 +453,7 @@ export default function MySparks() {
 
                 <div className="relative" onBlur={handleBlur}>
                   <label className="block">Select Tags</label>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 flex-wrap">
                     {selectedTags.map((item, ix) => {
                       return (
                         <button
