@@ -62,25 +62,25 @@ export default function Header() {
             <div className="flex flex-col gap-1">
               {session ? (
                 <>
-                  <Link className="p-8 border-b" href="/chat">
+                  <Link className="p-8 border-b" href="/chat" onClick={() => setMenuBox(false)}>
                     Chat
                   </Link>
-                  <Link className="p-8 border-b" href="/my-sparks">
+                  <Link className="p-8 border-b" href="/my-sparks" onClick={() => setMenuBox(false)}>
                     My Spark
                   </Link>
-                  <Link className="p-8 border-b" href="/add-blog">
+                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
                     About
                   </Link>
                 </>
               ) : (
                 <>
-                  <Link className="p-8 border-b" href="/">
+                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
                     Categories
                   </Link>
-                  <Link className="p-8 border-b" href="/">
+                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
                     Membership
                   </Link>
-                  <Link className="p-8 border-b" href="/">
+                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
                     Resources
                   </Link>
                 </>
@@ -151,7 +151,7 @@ export default function Header() {
                 </Link>
                 <Link
                   className="hover:text-gray-600 duration-200"
-                  href="/add-blog"
+                  href="/"
                 >
                   About
                 </Link>

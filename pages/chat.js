@@ -2,7 +2,7 @@ import { BsMic } from "react-icons/bs";
 import { RiImageLine } from "react-icons/ri";
 import { FiSmile } from "react-icons/fi";
 import { LuSendHorizonal } from "react-icons/lu";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { baseUrl } from "@/utils";
 import { useSession } from "next-auth/react";
@@ -20,6 +20,8 @@ export default function Chat() {
   if (status === "unauthenticated") {
     Router.push("/");
   }
+  const messagesEndRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
   const [loader, setLoader] = useState(false);
   const [searchString, setSearchString] = useState("");
@@ -29,8 +31,36 @@ export default function Chat() {
   const [tagList, setTagList] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
   const [searchTag, setSearchTag] = useState("");
+  const [disableQueryInput, setDisableQueryInput] = useState(false);
+
+  const scrollToBottom = () => {
+    if (scrollContainerRef.current) {
+      const scrollContainer = scrollContainerRef.current;
+      const scrollTo =
+        messagesEndRef.current.offsetTop - scrollContainer.offsetTop - 200;
+      scrollContainer.scrollTo({ top: scrollTo, behavior: "smooth" });
+    }
+  };
 
   const searchCode = async (query) => {
+    if (query.length < 3) {
+      setLoader(true);
+      setTimeout(() => {
+        setMessageData([
+          ...messageData,
+          {
+            id: messageData.length + 1,
+            message:
+              " It seems like your message might have been cut off. Could you please provide more details or clarify what you need assistance with? I'm here to help!",
+            isUser: false,
+          },
+        ]);
+        setLoader(false);
+      }, 10);
+
+      return;
+    }
+
     setMessageData([
       ...messageData,
       {
@@ -41,6 +71,7 @@ export default function Chat() {
     ]);
     setSearchString("");
     setLoader(true);
+    setDisableQueryInput(true);
     try {
       setLoader(true);
       const response = await axios.post(
@@ -56,7 +87,7 @@ export default function Chat() {
           },
         }
       );
-      console.log("searchCode response =====>", response.data[0]);
+
       if (
         response?.data[0]?.error &&
         response?.data[0]?.error.includes("404 Client Error")
@@ -127,7 +158,25 @@ export default function Chat() {
         setLoader(false);
         setStreamData([]);
       }
+
+      setDisableQueryInput(false);
     } catch (e) {
+      setMessageData([
+        ...messageData,
+        {
+          id: messageData.length + 1,
+          message: query,
+          isUser: true,
+        },
+        {
+          id: messageData.length + 2,
+          message:
+            "Apologies, but there seems to be an issue with the search. Please try again.",
+          isUser: false,
+        },
+      ]);
+      setDisableQueryInput(false);
+      setLoader(false);
       console.log("error ====>", e);
     }
   };
@@ -180,13 +229,19 @@ export default function Chat() {
     }
   }, [searchTag]);
 
-  console.log("selectedTags ==========>", selectedTags);
+  useEffect(() => {
+    scrollToBottom();
+  }, [messageData]);
+
   return (
     <main className="relative">
       <section className="w-full mt-32 my-5 px-3">
-        <div className="max-w-screen-lg mx-auto min-h-[60vh] flex flex-col">
+        <div className="max-w-screen-lg mx-auto min-h-[60vh] flex flex-col max-h-[80vh]">
           <h1 className="font-semibold ml-6 text-3xl">Chat</h1>
-          <div className="p-3 flex-1">
+          <div
+            className="p-3 flex-1 overflow-y-scroll style_scroll"
+            ref={scrollContainerRef}
+          >
             {messageData?.map((i, ix) => {
               return (
                 <div
@@ -215,7 +270,9 @@ export default function Chat() {
                 </div>
               </div>
             )}
+            <div ref={messagesEndRef} />
           </div>
+
           <div className="flex items-center gap-1 mb-1 flex-wrap">
             {selectedTags.map((item, ix) => {
               return (
@@ -283,6 +340,7 @@ export default function Chat() {
             <hr />
             <input
               type="text"
+              disabled={disableQueryInput}
               className="p-2 grow rounded-xl"
               placeholder="Enter your message"
               value={searchString}
@@ -302,7 +360,7 @@ export default function Chat() {
             >
               <LuSendHorizonal />
             </button>
-            <button className="text-xl text-[#828282]">
+            {/* <button className="text-xl text-[#828282]">
               <BsMic />
             </button>
             <button className="text-xl text-[#828282]">
@@ -310,7 +368,7 @@ export default function Chat() {
             </button>
             <button className="text-xl text-[#828282]">
               <RiImageLine />
-            </button>
+            </button> */}
           </div>
         </div>
       </section>
