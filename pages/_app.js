@@ -1,8 +1,9 @@
 import Layout from "@/components/Layouts";
+import "@/styles/resetTailwind.css"
 import "@/styles/globals.css";
 import { ToastContainer } from "react-toastify";
 import { SessionProvider } from "next-auth/react";
-import { baseUrl } from "@/utils"; // Assuming you have baseUrl defined somewhere
+import { baseUrl } from "@/utils"; 
 
 // Import react-toastify CSS
 import "react-toastify/dist/ReactToastify.css";

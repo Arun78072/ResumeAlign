@@ -1,12 +1,14 @@
+import checkAuth from "../middleware/checkAuth";
+import axios from "axios";
+import mongoose from 'mongoose';
+import { backendUrl } from "@/utils";
 import connectMongoDB from "@/lib/mongodb";
 import Post from "@/models/post";
 import User from "@/models/user";
-import checkAuth from "../middleware/checkAuth";
-import LikeDislike from "@/models/likeDislike";
 import Tag from "@/models/tag";
-import axios from "axios";
-import { backendUrl } from "@/utils";
+import LikeDislike from "@/models/likeDislike";
 import Vote from "@/models/vote";
+import Comment from "@/models/comment";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -53,6 +55,7 @@ export default async function handler(req, res) {
       });
 
       const findVotes = await Vote.find({ postId: sparkId });
+      const findComments = await Comment.find({ postId: sparkId }).populate('userId');
 
       posts.likeCount =
         findLikeCount.filter((item) => item.type === "Like").length || 0;
@@ -70,18 +73,17 @@ export default async function handler(req, res) {
         ).length > 0
           ? true
           : false;
-      // posts.voteCount = findVotes.length || 0;
       posts.isVoted =
         findVotes.filter((vote) => vote.userId === userId).length > 0
           ? true
           : false;
-
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",
         data: {
           posts,
           user: userData,
+          comment: findComments,
         },
       });
     } catch (error) {
@@ -116,7 +118,6 @@ export default async function handler(req, res) {
         userId,
         tags,
       });
-
       res
         .status(201)
         .json({ message: "Topic Created", topic: newTopic, status: 201 });
@@ -129,11 +130,11 @@ export default async function handler(req, res) {
           Title: title,
           Category: category || "",
           Image_URL: image,
-          Description: description,
+          Description: description.replace(/<[^>]*>/g, " "),
         },
         access_codes,
       });
-      console.log("processSpark ====> ", processSpark);
+      console.log("processSpark ====> ", processSpark.status);
       if (processSpark.status === 200) {
         await Post.findOneAndUpdate(
           { _id: newTopic._id.toString() },
@@ -178,7 +179,7 @@ export default async function handler(req, res) {
           Title: title,
           Category: category || "",
           Image_URL: image,
-          Description: description,
+          Description: description.replace(/<[^>]*>/g, " "),
         },
         access_codes,
       });
@@ -272,14 +273,11 @@ export default async function handler(req, res) {
     try {
       const { spark_id } = req.body;
       const userId = req.user.id;
-
-      // Find and delete the post
       const findPost = await Post.findOneAndDelete({ _id: spark_id, userId });
       if (!findPost) {
         return res.status(404).json({ error: "Post not found" });
       }
       console.log("Post delete successfully:", { userId, spark_id });
-      // Send success response
       res.status(200).json({
         message: "Post deleted successfully",
         postDelete: true,
@@ -403,6 +401,25 @@ export default async function handler(req, res) {
         );
       }
       console.log("postUpdate =======>", postUpdate);
+      res.status(200).json({
+        status: 200,
+        message: "Successfully update vote",
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "add_comment") {
+    try {
+      const userId = req.user.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { postId, comment } = req.body;
+      const addComment = await Comment.create({ postId, userId, comment });
+      console.log("addComment ========>", addComment);
       res.status(200).json({
         status: 200,
         message: "Successfully update vote",
