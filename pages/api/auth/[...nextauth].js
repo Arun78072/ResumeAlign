@@ -19,12 +19,19 @@ export const authOptions = {
   },
   callbacks: {
     async signIn({ user }) {
+      console.log('user ======>',user)
       try {
         await connectMongoDB();
-        const existingUser = await User.findOne({ email: user.email });
+        let existingUser = await User.findOne({ email: user.email });
         if (!existingUser) {
-          await User.create({...user});
+          existingUser = await User.create({
+            name: user.name,
+            email: user.email,
+            image: user.image,
+          });
         }
+        console.log('existingUser ====>',existingUser)
+        user.id = existingUser._id.toString();
       } catch (e) {
         console.log(e)
       }

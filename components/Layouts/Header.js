@@ -200,7 +200,7 @@ export default function Header() {
                   />
                   <p className="text-center my-3"> {session.user.name} </p>
                   <button
-                    onClick={() => signOut()}
+                    onClick={() => signOut({ callbackUrl: '/' })}
                     className="text-base w-full text-center font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5  hover:bg-gray-800"
                   >
                     Logout

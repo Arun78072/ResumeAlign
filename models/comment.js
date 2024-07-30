@@ -1,35 +1,25 @@
 import mongoose from "mongoose";
 import User from "./user";
 
-const replySchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    comment: {
-      type: String,
-      required: true,
-    },
+const replySchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
   },
-  {
-    _id: false,
-  }
-);
+  comment: {
+    type: String,
+    required: true,
+  },
+});
 
-const likeSchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+const likeSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
   },
-  {
-    _id: false,
-  }
-);
+});
 
 const commentSchema = new mongoose.Schema(
   {
@@ -37,14 +27,17 @@ const commentSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    userId: {
+    user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      ref: User,
       required: true,
     },
     comment: {
       type: String,
       required: true,
+    },
+    commentId: {
+      type: String,
     },
     like: [likeSchema],
     likeCount: {
@@ -59,7 +52,7 @@ const commentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    replies: [replySchema],
+    // replies: [replySchema],
   },
   {
     timestamps: true,

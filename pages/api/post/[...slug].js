@@ -1,7 +1,7 @@
 import checkAuth from "../middleware/checkAuth";
 import axios from "axios";
-import mongoose from 'mongoose';
-import { backendUrl } from "@/utils";
+import mongoose from "mongoose";
+import { backendUrl, nestReplies } from "@/utils";
 import connectMongoDB from "@/lib/mongodb";
 import Post from "@/models/post";
 import User from "@/models/user";
@@ -55,7 +55,10 @@ export default async function handler(req, res) {
       });
 
       const findVotes = await Vote.find({ postId: sparkId });
-      const findComments = await Comment.find({ postId: sparkId }).populate('userId');
+      const findComments = await Comment.find({ postId: sparkId }).populate("user")
+      
+      const nestedComments = nestReplies(findComments);
+      console.log('findComments ======> ',nestedComments)
 
       posts.likeCount =
         findLikeCount.filter((item) => item.type === "Like").length || 0;
@@ -83,7 +86,7 @@ export default async function handler(req, res) {
         data: {
           posts,
           user: userData,
-          comment: findComments,
+          comment: nestedComments,
         },
       });
     } catch (error) {
@@ -418,8 +421,65 @@ export default async function handler(req, res) {
         return res.status(401).json({ error: "User not authenticated" });
       }
       const { postId, comment } = req.body;
-      const addComment = await Comment.create({ postId, userId, comment });
+      const addComment = await Comment.create({
+        postId,
+        user: userId,
+        comment,
+      });
       console.log("addComment ========>", addComment);
+      res.status(200).json({
+        status: 200,
+        message: "Successfully update vote",
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "like_comment") {
+    try {
+      const userId = req.user.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { postId, comment } = req.body;
+      const addComment = await Comment.create({
+        postId,
+        user: userId,
+        comment,
+      });
+      console.log("addComment ========>", addComment);
+      res.status(200).json({
+        status: 200,
+        message: "Successfully update vote",
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "add_comment_reply") {
+    try {
+      const userId = req.user.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { postId, commentId, replyString } = req.body;
+      const addReply = await Comment.create({
+        postId,
+        user: userId,
+        commentId,
+        comment:replyString,
+      });
+
+      console.log('addReply',addReply)
+      if (!addReply) {
+        return res
+          .status(404)
+          .json({ error: "Comment not found or update failed" });
+      }
       res.status(200).json({
         status: 200,
         message: "Successfully update vote",
