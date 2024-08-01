@@ -1,18 +1,5 @@
 import mongoose from "mongoose";
 import User from "./user";
-
-const replySchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-  },
-  comment: {
-    type: String,
-    required: true,
-  },
-});
-
 const likeSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -52,7 +39,6 @@ const commentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    // replies: [replySchema],
   },
   {
     timestamps: true,

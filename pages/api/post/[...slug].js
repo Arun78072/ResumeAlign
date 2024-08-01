@@ -9,6 +9,7 @@ import Tag from "@/models/tag";
 import LikeDislike from "@/models/likeDislike";
 import Vote from "@/models/vote";
 import Comment from "@/models/comment";
+import { Comme } from "next/font/google";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -21,6 +22,7 @@ export default async function handler(req, res) {
       }
       const posts = await Post.find({
         userId: req.user.id,
+        deleted: false,
       });
       res.status(200).json({
         status: 200,
@@ -42,23 +44,27 @@ export default async function handler(req, res) {
       const userId = req.user.id;
       const posts = await Post.findOne({
         _id: sparkId,
+        deleted: false,
       });
 
       if (!posts._id) {
         res.status(404).json({ error: "Invalid Spark Id" });
       }
 
-      const userData = await User.findOne({ id: posts.userId });
+      const userData = await User.findOne({ _id: posts.userId });
 
       const findLikeCount = await LikeDislike.find({
         postId: sparkId,
       });
 
       const findVotes = await Vote.find({ postId: sparkId });
-      const findComments = await Comment.find({ postId: sparkId }).populate("user")
-      
-      const nestedComments = nestReplies(findComments);
-      console.log('findComments ======> ',nestedComments)
+      const findComments = await Comment.find({ postId: sparkId }).populate(
+        "user"
+      );
+      const updatedComments = findComments.map((comment) => ({
+        ...comment.toObject(),
+        isLiked: comment.like.some((li) => li.user.toString() === userId),
+      }));
 
       posts.likeCount =
         findLikeCount.filter((item) => item.type === "Like").length || 0;
@@ -86,7 +92,7 @@ export default async function handler(req, res) {
         data: {
           posts,
           user: userData,
-          comment: nestedComments,
+          comment: updatedComments,
         },
       });
     } catch (error) {
@@ -97,7 +103,7 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "all_spark") {
     try {
-      const posts = await Post.find({});
+      const posts = await Post.find({ deleted: false });
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",
@@ -158,7 +164,7 @@ export default async function handler(req, res) {
       const { title, description, category, image, id, tags } = req.body;
       const userId = req.user.id;
       const newTopic = await Post.findOneAndUpdate(
-        { _id: id, userId },
+        { _id: id, userId, deleted: false },
         {
           title,
           description,
@@ -199,6 +205,7 @@ export default async function handler(req, res) {
       const userId = req.user.id;
       let query = {
         userId,
+        deleted: false,
       };
 
       if (search_query) {
@@ -276,15 +283,18 @@ export default async function handler(req, res) {
     try {
       const { spark_id } = req.body;
       const userId = req.user.id;
-      const findPost = await Post.findOneAndDelete({ _id: spark_id, userId });
-      if (!findPost) {
+      const updatedPost = await Post.findOneAndUpdate(
+        { _id: spark_id, userId },
+        { $set: { deleted: true } }
+      );
+      if (!updatedPost) {
         return res.status(404).json({ error: "Post not found" });
       }
-      console.log("Post delete successfully:", { userId, spark_id });
       res.status(200).json({
         message: "Post deleted successfully",
         postDelete: true,
       });
+
       const delResponse = await axios.delete(
         `${backendUrl}/delete/delete_chunks`,
         {
@@ -387,7 +397,7 @@ export default async function handler(req, res) {
       if (!vote) {
         await Vote.create({ postId, userId });
         postUpdate = await Post.findOneAndUpdate(
-          { _id: postId },
+          { _id: postId, deleted: false },
           {
             $inc: { voteCount: 1 },
           },
@@ -396,7 +406,7 @@ export default async function handler(req, res) {
       } else {
         await Vote.findOneAndDelete({ _id: vote._id });
         postUpdate = await Post.findOneAndUpdate(
-          { _id: postId },
+          { _id: postId, deleted: false },
           {
             $inc: { voteCount: -1 },
           },
@@ -426,10 +436,35 @@ export default async function handler(req, res) {
         user: userId,
         comment,
       });
-      console.log("addComment ========>", addComment);
       res.status(200).json({
         status: 200,
-        message: "Successfully update vote",
+        message: "Successfully Add Comment",
+        data: addComment,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else if (slug[0] === "delete_comment") {
+    try {
+      const userId = req.user.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+
+      const { commentId } = req.query;
+
+      // const { commentId } = req.body;
+      const deleteComment = await Comment.deleteMany({
+        $or: [{ _id: commentId }, { commentId: commentId }],
+      });
+
+      console.log("deleteComment ========>", deleteComment);
+      res.status(200).json({
+        status: 200,
+        message: "Successfully Delete Comment",
       });
     } catch (error) {
       console.error("Error updating post:", error);
@@ -443,16 +478,26 @@ export default async function handler(req, res) {
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-      const { postId, comment } = req.body;
-      const addComment = await Comment.create({
-        postId,
-        user: userId,
-        comment,
-      });
-      console.log("addComment ========>", addComment);
+      const { commentId } = req.body;
+      const comment = await Comment.findById(commentId);
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+      const likeIndex = comment.like.findIndex(
+        (like) => like.user.toString() === userId
+      );
+      if (likeIndex !== -1) {
+        comment.like.splice(likeIndex, 1);
+        comment.likeCount -= 1;
+      } else {
+        comment.like.push({ user: userId });
+        comment.likeCount += 1;
+      }
+      await comment.save();
       res.status(200).json({
         status: 200,
-        message: "Successfully update vote",
+        message: "Successfully update Comment Like",
+        data: comment,
       });
     } catch (error) {
       console.error("Error updating post:", error);
@@ -471,10 +516,8 @@ export default async function handler(req, res) {
         postId,
         user: userId,
         commentId,
-        comment:replyString,
+        comment: replyString,
       });
-
-      console.log('addReply',addReply)
       if (!addReply) {
         return res
           .status(404)
@@ -483,6 +526,7 @@ export default async function handler(req, res) {
       res.status(200).json({
         status: 200,
         message: "Successfully update vote",
+        data: addReply,
       });
     } catch (error) {
       console.error("Error updating post:", error);

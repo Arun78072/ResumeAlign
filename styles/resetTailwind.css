@@ -289,4 +289,7 @@ ruby {
 iframe {
 	border: 2px inset;
 }
+a {
+	color:blue;
+}
 }

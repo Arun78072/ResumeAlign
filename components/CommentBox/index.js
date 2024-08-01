@@ -1,10 +1,11 @@
-import { baseUrl } from "@/utils";
+import { baseUrl, formatTimeAgo } from "@/utils";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import React, { useEffect, useState } from "react";
-import { AiFillLike } from "react-icons/ai";
+import { AiFillLike, AiOutlineLike } from "react-icons/ai";
 import { LuSendHorizonal } from "react-icons/lu";
 import { toast } from "react-toastify";
+import { MdDelete } from "react-icons/md";
 
 export default function CommentBox({ commentData }) {
   const [replyBoxOpen, setReplyBoxOpen] = useState(false);
@@ -33,9 +34,9 @@ export default function CommentBox({ commentData }) {
       if (response.status === 200) {
         const newReply = {
           ...messageData,
-          replies: [
-            ...messageData.replies,
-            { comment: replyString, user: session.user },
+          reply: [
+            ...messageData.reply,
+            { ...response.data.data, user: session.user },
           ],
         };
         setMessageData(newReply);
@@ -50,32 +51,114 @@ export default function CommentBox({ commentData }) {
       setLoading(false);
     }
   };
-
+  const likeComment = async (id, type) => {
+    try {
+      const data = {
+        commentId: id,
+      };
+      const response = await axios.post(
+        `${baseUrl}/api/post/like_comment`,
+        { ...data },
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (response.status === 200) {
+        console.log("response =====>", response);
+        if (type == "comment") {
+          setMessageData((prev) => ({
+            ...prev,
+            isLiked: !prev.isLiked,
+            likeCount: prev.isLiked ? prev.likeCount - 1 : prev.likeCount + 1,
+          }));
+        } else {
+          setMessageData((prev) => ({
+            ...prev,
+            reply: prev.reply.map((item) =>
+              item._id === id
+                ? {
+                    ...item,
+                    isLiked: !item.isLiked,
+                    likeCount: item.isLiked
+                      ? item.likeCount - 1
+                      : item.likeCount + 1,
+                  }
+                : item
+            ),
+          }));
+        }
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
+      console.error("Error adding comment:", e);
+      toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+  const deleteComment = async (id, type) => {
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/delete_comment?commentId=${id}`,
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (response.status === 200) {
+        console.log("response =====>", response);
+        if (type === "reply") {
+          setMessageData({
+            ...messageData,
+            reply: messageData.reply.filter((i) => i._id != id),
+          });
+        } else {
+          setMessageData({});
+        }
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch (e) {
+      console.error("Error adding comment:", e);
+      toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
     if (commentData) {
       setMessageData(commentData);
     }
   }, [commentData]);
 
+  console.log("messageData", messageData);
+
   return (
     <div className="border-b border-dashed border-gray-400 my-4 py-4">
-      <div className="flex items-center gap-2 my-3">
+      <div className="flex items-center gap-2 my-1">
         <img
           src={messageData?.user?.image}
           className="rounded-full w-[40px] h-[40px]"
         />
         <h4 className="mr-auto font-bold">{messageData?.user?.name}</h4>
-        <span>5 Min ago</span>
+        <button
+          className={"cursor-pointer text-blue-900"}
+          onClick={() => likeComment(messageData._id, "comment")}
+        >
+          {messageData.isLiked == true ? <AiFillLike /> : <AiOutlineLike />}
+        </button>
       </div>
-      <div>
-        <p>{messageData?.comment}</p>
+      <div className="ml-11 flex items-start justify-between">
+        <p>{messageData?.comment}</p>{" "}
+        <button
+          className="text-red-500 text-lg"
+          onClick={() => deleteComment(messageData._id, "comment")}
+        >
+          <MdDelete />
+        </button>
       </div>
-      <div className="flex items-center gap-2 ">
-        <span className="flex items-center gap-2">
-          <button className={"cursor-pointer text-blue-900"}>
-            <AiFillLike />
-          </button>
-          {messageData.message?.likeCount || 0}
+      <div className="flex items-center gap-2 ml-11">
+        <span className="text-sm font-semibold">
+          {formatTimeAgo(messageData.updatedAt)}
+        </span>
+        <span className="text-sm font-semibold">
+          {messageData?.likeCount || 0} Likes
         </span>
         <button
           className="px-4 py-[2px] rounded-md text-blue-600 font-semibold"
@@ -87,14 +170,14 @@ export default function CommentBox({ commentData }) {
           className="ml-auto text-blue-600 font-semibold cursor-pointer"
           onClick={() => setReplyBoxOpen(!replyBoxOpen)}
         >
-          {messageData?.replies?.length || 0} Response
+          {messageData?.reply?.length || 0} Response
         </span>
       </div>
       {replyBoxOpen && (
-        <div className="ml-6">
-          {messageData?.replies?.map((reply, ix) => (
+        <div className="ml-6 mr-6">
+          {messageData?.reply?.map((reply, ix) => (
             <div className="mt-4 " key={ix}>
-              <div className="flex gap-2 my-3 items-center">
+              <div className="flex gap-2 my-1 items-center">
                 <img
                   src={
                     "https://lh3.googleusercontent.com/a/ACg8ocILw63TV-afH3jGeztGcOmiXZbKW-LxGYnfvQqXdfo1ryKj-g=s96-c"
@@ -102,17 +185,28 @@ export default function CommentBox({ commentData }) {
                   className="rounded-full w-[40px] h-[40px]"
                 />
                 <h4 className="mr-auto font-bold">{reply.user.name}</h4>
-                <span>5 Min ago</span>
+                <button
+                  onClick={() => likeComment(reply._id, "reply")}
+                  className={"cursor-pointer text-blue-900"}
+                >
+                  {reply.isLiked == true ? <AiFillLike /> : <AiOutlineLike />}
+                </button>
               </div>
-              <div>
-                <p>{reply.comment}</p>
+              <div className="ml-11 flex items-start justify-between">
+                <p>{reply?.comment}</p>{" "}
+                <button
+                  className="text-red-500 text-lg"
+                  onClick={() => deleteComment(reply._id, "reply")}
+                >
+                  <MdDelete />
+                </button>
               </div>
-              <div className="flex items-center gap-2 ">
-                <span className="flex items-center gap-2">
-                  <button className={"cursor-pointer text-blue-900"}>
-                    <AiFillLike />
-                  </button>
-                  207
+              <div className="flex items-center gap-2 ml-11">
+                <span className="text-sm font-semibold">
+                  {formatTimeAgo(reply.updatedAt)}
+                </span>
+                <span className="text-sm font-semibold">
+                  {reply?.likeCount || 0} Likes
                 </span>
               </div>
             </div>

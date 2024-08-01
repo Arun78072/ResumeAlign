@@ -8,30 +8,44 @@ export const formateDate = (dates) => {
   const formattedDate = date.toLocaleDateString("en-US", options);
   return formattedDate;
 };
+export const formatTimeAgo = (dateString) => {
+  const now = new Date();
+  const date = new Date(dateString);
+  const diffInSeconds = Math.floor((now - date) / 1000);
+
+  if (diffInSeconds < 60) return `${diffInSeconds} sec ago`;
+  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} min ago`;
+  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hr ago`;
+
+  return `${Math.floor(diffInSeconds / 86400)} days ago`;
+};
+
 
 export const nestReplies = (comments) => {
-  console.log('Original Comments:', comments);
+  // Step 1: Filter main comments (those without commentId)
+  const mainComments = comments.filter(comment => !comment.commentId);
 
-  const commentMap = {};
+  // Step 2: Create a map of main comments by their _id for easy lookup
+  const commentMap = mainComments.reduce((acc, comment) => {
+    acc[comment._id] = { ...comment, reply: [] };  // Initialize reply array
+    return acc;
+  }, {});
 
-  // Initialize the map with comments
+  // Step 3: Filter replies (those with commentId) and push them into the corresponding main comment's reply array
   comments.forEach(comment => {
-    // Convert ObjectId to string for comparison
-    comment._id = comment._id.toString();
     if (comment.commentId) {
-      comment.commentId = comment.commentId.toString();
+      const parentComment = commentMap[comment.commentId];
+      if (parentComment) {
+        parentComment.reply.push(comment);
+      }
     }
-    comment.replies = [];
-    commentMap[comment._id] = comment;
   });
 
-  // Add replies to their parent comment
-  comments.forEach(comment => {
-    if (comment.commentId && commentMap[comment.commentId]) {
-      commentMap[comment.commentId].replies.push(comment);
-    }
-  });
-console.log('final commentMap ====>',commentMap)
-  // Return the top-level comments
-  return Object.values(commentMap).filter(comment => !comment.commentId);
+  // Return the main comments with their nested replies
+  return Object.values(commentMap);
 };
+
+
+
+
+

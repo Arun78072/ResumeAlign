@@ -282,22 +282,6 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       </div> */}
 
             <div className="flex flex-col w-full" style={{ flex: 1 }}>
-              {/* <div>
-            <label className="block">Select Category</label>
-            <select
-              className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
-              value={formData.category}
-              onChange={(e) =>
-                setFormData({ ...formData, category: e.target.value })
-              }
-            >
-              <option value="">Select Category</option>
-              <option value="selfImprovement">Self-improvement</option>
-              <option value="productivity">Productivity</option>
-              <option value="workLifeBalance">Work-life balance</option>
-            </select>
-          </div> */}
-
               <div className="relative" onBlur={handleBlur}>
                 <label className="block">Select Tags</label>
                 <div className="flex items-center gap-1 flex-wrap">
@@ -326,7 +310,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
 
                   {isInputFocused && (
                     <div
-                      className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[36px]"
+                      className="w-full overflow-hidden rounded-lg block my-2 border border-solid border-[#00000040] absolute bg-white top-[36px] z-50"
                       onMouseDown={(e) => {
                         e.preventDefault();
                       }}

@@ -8,7 +8,7 @@ import {
 } from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { baseUrl } from "@/utils";
+import { baseUrl, nestReplies } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
 import { AiOutlineLike } from "react-icons/ai";
@@ -42,7 +42,7 @@ export default function Post() {
         const data = response.data;
 
         setPostData({ ...data.data.posts, user: data.data.user });
-        setComments(data.data.comment);
+        setComments(nestReplies(data.data.comment));
         setLoading(false);
       } else {
         toast.error("Something went wrong");
@@ -157,13 +157,13 @@ export default function Post() {
         { ...data },
         { headers: { "Content-Type": "application/json" } }
       );
+
+      console.log("response00000000000000 ===>", response);
       if (response.status === 200) {
         const newMessage = {
+          ...response.data.data,
           user: session.user,
-          comment: messageString,
-          isLiked: false,
-          likeCount: 0,
-          replies: [],
+          reply: [],
         };
         setComments((prevComments) => [...prevComments, newMessage]);
         setMessageString("");
@@ -184,7 +184,6 @@ export default function Post() {
     }
   }, [slug]);
 
-  console.log("comments =====>", comments);
   return (
     <main>
       <Loader loading={loading} />
@@ -261,16 +260,19 @@ export default function Post() {
                 <AiOutlineDollarCircle /> {postData?.tip}
               </span>
             </div>
-            <div className="flex items-center gap-2 my-3">
-              Tags :
-              {postData?.tags?.map((item, ix) => {
-                return (
-                  <div className="bg-blue-200 rounded px-3" key={ix}>
-                    {item.name}
-                  </div>
-                );
-              })}{" "}
-            </div>
+            {postData?.tags?.length > 0 && (
+              <div className="flex items-center gap-2 my-3">
+                Tags :
+                {postData?.tags?.map((item, ix) => {
+                  return (
+                    <div className="bg-blue-200 rounded px-3" key={ix}>
+                      {item.name}
+                    </div>
+                  );
+                })}{" "}
+              </div>
+            )}
+
             <div
               dangerouslySetInnerHTML={{ __html: postData?.description }}
               className="removed_default_css"
@@ -303,11 +305,12 @@ export default function Post() {
 
                   {comments?.map((item, index) => (
                     <div key={index}>
-                      <CommentBox commentData={item} />
+                      <CommentBox
+                        commentData={item}
+                        deleteRecord={(id) => {}}
+                      />
                     </div>
                   ))}
-
-                 
                 </div>
               </div>
             </div>
