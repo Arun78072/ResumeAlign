@@ -9,7 +9,6 @@ import Tag from "@/models/tag";
 import LikeDislike from "@/models/likeDislike";
 import Vote from "@/models/vote";
 import Comment from "@/models/comment";
-import { Comme } from "next/font/google";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -436,6 +435,12 @@ export default async function handler(req, res) {
         user: userId,
         comment,
       });
+      await Post.findOneAndUpdate(
+        { _id: postId, deleted: false },
+        {
+          $inc: { commentCount: 1 },
+        }
+      );
       res.status(200).json({
         status: 200,
         message: "Successfully Add Comment",
@@ -453,19 +458,39 @@ export default async function handler(req, res) {
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-
-      const { commentId } = req.query;
-
-      // const { commentId } = req.body;
-      const deleteComment = await Comment.deleteMany({
-        $or: [{ _id: commentId }, { commentId: commentId }],
+      const { commentId, type } = req.query;
+      const findComment = await Comment.find({
+        $or: [
+          { _id: commentId, user: userId },
+          { commentId: commentId, user: userId },
+        ],
       });
-
-      console.log("deleteComment ========>", deleteComment);
-      res.status(200).json({
-        status: 200,
-        message: "Successfully Delete Comment",
-      });
+      if (findComment.length > 0) {
+        await Comment.deleteMany({
+          $or: [
+            { _id: commentId, user: userId },
+            { commentId: commentId, user: userId },
+          ],
+        });
+        console.log('type ==============>',type ,findComment)
+        if (type == "comment") {
+          await Post.findOneAndUpdate(
+            { _id: findComment[0].postId, deleted: false },
+            {
+              $inc: { commentCount: -1 },
+            }
+          );
+        }
+        res.status(200).json({
+          status: 200,
+          message: "Successfully Delete Comment",
+        });
+      } else {
+        res.status(403).json({
+          status: 403,
+          message: "User not authorized to delete this comment",
+        });
+      }
     } catch (error) {
       console.error("Error updating post:", error);
       res

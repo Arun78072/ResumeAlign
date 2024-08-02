@@ -182,7 +182,7 @@ export default function MySparks() {
                         {row?.voteCount || 0}{" "}
                       </td>
                       <td className="text-left py-2 px-4">
-                        {row?.comments || 0}
+                        {row?.commentCount || 0}
                       </td>
                       <td className="text-left py-2 px-4">{row?.views || 0}</td>
                       <td className="text-left py-2 px-4">

@@ -7,7 +7,6 @@ module.exports = {
   ],
   theme: {
     extend: {
-      
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
@@ -18,16 +17,18 @@ module.exports = {
         custom2: "#F2F0F2",
       },
       fontFamily: {
-        poppins: "Poppins",
+        poppins: ["Poppins", "sans-serif"],
       },
       borderRadius: {
         custom: "16px 16px 16px 4px",
         custom1: "16px 16px 4px 16px",
       },
-      boxShadow:{
-        custom:'rgba(50, 50, 93, 0.25) 0px 0px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px'
-      }
+      boxShadow: {
+        custom:
+          "rgba(50, 50, 93, 0.25) 0px 0px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px",
+      },
     },
+    
   },
   plugins: [],
 };

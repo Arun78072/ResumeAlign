@@ -7,7 +7,7 @@ import { LuSendHorizonal } from "react-icons/lu";
 import { toast } from "react-toastify";
 import { MdDelete } from "react-icons/md";
 
-export default function CommentBox({ commentData }) {
+export default function CommentBox({ commentData ,deleteRecord }) {
   const [replyBoxOpen, setReplyBoxOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [replyString, setReplyString] = useState("");
@@ -98,7 +98,7 @@ export default function CommentBox({ commentData }) {
   const deleteComment = async (id, type) => {
     try {
       const response = await axios.post(
-        `${baseUrl}/api/post/delete_comment?commentId=${id}`,
+        `${baseUrl}/api/post/delete_comment?commentId=${id}&type=${type}`,
         { headers: { "Content-Type": "application/json" } }
       );
       if (response.status === 200) {
@@ -109,7 +109,8 @@ export default function CommentBox({ commentData }) {
             reply: messageData.reply.filter((i) => i._id != id),
           });
         } else {
-          setMessageData({});
+          deleteRecord(id)
+          // setMessageData({});
         }
       } else {
         toast.error("Something went wrong");
@@ -146,12 +147,14 @@ export default function CommentBox({ commentData }) {
       </div>
       <div className="ml-11 flex items-start justify-between">
         <p>{messageData?.comment}</p>{" "}
-        <button
+
+        {messageData?.user?._id === session.user.id || messageData?.user?.id === session.user.id ?  <button
           className="text-red-500 text-lg"
           onClick={() => deleteComment(messageData._id, "comment")}
         >
           <MdDelete />
-        </button>
+        </button> :''}
+       
       </div>
       <div className="flex items-center gap-2 ml-11">
         <span className="text-sm font-semibold">
@@ -194,12 +197,14 @@ export default function CommentBox({ commentData }) {
               </div>
               <div className="ml-11 flex items-start justify-between">
                 <p>{reply?.comment}</p>{" "}
+
+                {reply?.user?._id === session.user.id || reply?.user?.id === session.user.id ?  
                 <button
                   className="text-red-500 text-lg"
                   onClick={() => deleteComment(reply._id, "reply")}
                 >
                   <MdDelete />
-                </button>
+                </button> :""}
               </div>
               <div className="flex items-center gap-2 ml-11">
                 <span className="text-sm font-semibold">

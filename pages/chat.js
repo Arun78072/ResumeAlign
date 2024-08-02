@@ -287,7 +287,7 @@ export default function Chat() {
             })}
           </div>
 
-          <div className="border flex items-center gap-2 rounded-lg pr-2">
+          <div className="border flex items-center gap-2 rounded-lg">
             <div className="relative" onBlur={handleBlur}>
               <div className="relative">
                 <div>
@@ -337,38 +337,30 @@ export default function Chat() {
                 )}
               </div>
             </div>
-            <hr />
-            <input
-              type="text"
-              disabled={disableQueryInput}
-              className="p-2 grow rounded-xl"
-              placeholder="Enter your message"
-              value={searchString}
-              onChange={(e) => setSearchString(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  searchCode(searchString);
-                }
-              }}
-            />
+            <div className="flex items-center justify-between flex-auto">
+              <input
+                type="text"
+                disabled={disableQueryInput}
+                className="p-2 grow rounded-xl"
+                placeholder="Enter your message"
+                value={searchString}
+                onChange={(e) => setSearchString(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    searchCode(searchString);
+                  }
+                }}
+              />
 
-            <button
-              className="text-xl text-[#828282]"
-              onClick={() => {
-                searchCode(searchString);
-              }}
-            >
-              <LuSendHorizonal />
-            </button>
-            {/* <button className="text-xl text-[#828282]">
-              <BsMic />
-            </button>
-            <button className="text-xl text-[#828282]">
-              <FiSmile />
-            </button>
-            <button className="text-xl text-[#828282]">
-              <RiImageLine />
-            </button> */}
+              <button
+                className="text-xl text-[#828282] w-[26px]"
+                onClick={() => {
+                  searchCode(searchString);
+                }}
+              >
+                <LuSendHorizonal />
+              </button>
+            </div>
           </div>
         </div>
       </section>

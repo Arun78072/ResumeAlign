@@ -189,7 +189,9 @@ export default function Post() {
       <Loader loading={loading} />
       <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
         <div>
-          <h1 className="font-medium text-6xl">{postData?.title}</h1>
+          <h1 className="font-medium lg:text-6xl text-4xl">
+            {postData?.title}
+          </h1>
         </div>
 
         <div className="flex gap-4 mt-7 flex-col-reverse lg:flex-row">
@@ -307,7 +309,11 @@ export default function Post() {
                     <div key={index}>
                       <CommentBox
                         commentData={item}
-                        deleteRecord={(id) => {}}
+                        deleteRecord={(id) => {
+                          setComments(
+                            comments.filter((comment) => comment._id !== id)
+                          );
+                        }}
                       />
                     </div>
                   ))}
