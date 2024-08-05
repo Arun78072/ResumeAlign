@@ -1,7 +1,6 @@
 import checkAuth from "../middleware/checkAuth";
 import axios from "axios";
-import mongoose from "mongoose";
-import { backendUrl, nestReplies } from "@/utils";
+import { backendUrl} from "@/utils";
 import connectMongoDB from "@/lib/mongodb";
 import Post from "@/models/post";
 import User from "@/models/user";
@@ -391,7 +390,6 @@ export default async function handler(req, res) {
       }
       const { postId } = req.body;
       const vote = await Vote.findOne({ postId, userId });
-      console.log("vote count ========>", vote);
       let postUpdate;
       if (!vote) {
         await Vote.create({ postId, userId });
@@ -412,7 +410,7 @@ export default async function handler(req, res) {
           { new: true }
         );
       }
-      console.log("postUpdate =======>", postUpdate);
+      console.log("postUpdate =======>", postUpdate._id);
       res.status(200).json({
         status: 200,
         message: "Successfully update vote",

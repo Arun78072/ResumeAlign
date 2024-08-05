@@ -5,6 +5,7 @@ import { IoClose } from "react-icons/io5";
 import { toast } from "react-toastify";
 import Loader from "../Loader";
 import dynamic from "next/dynamic";
+import { Router } from "next/router";
 
 /* Using dynamic import of Jodit component as it can't render in server side*/
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
@@ -32,6 +33,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
 
   const editor = useRef(null);
   const [content, setContent] = useState("");
+  
   const config = useMemo(
     () => ({
       uploader: {
@@ -78,6 +80,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
     }),
     []
   );
+
   const handleChange = (value) => {
     setContent(value);
   };
@@ -85,7 +88,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
   const SubmitBlog = async () => {
     let hasError = false;
 
-    if (formData.title.length < 2) {
+    if (formData.title.trim().length < 2) {
       setError((prevError) => ({
         ...prevError,
         title: "Spark Title is required",
@@ -93,7 +96,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       hasError = true;
     }
 
-    if (formData.image.length < 2) {
+    if (formData.image.trim().length < 2) {
       setError((prevError) => ({
         ...prevError,
         image: "Image Url is required",
@@ -101,7 +104,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       hasError = true;
     }
 
-    if (content.length < 2) {
+    if (content.trim().length < 2) {
       setError((prevError) => ({
         ...prevError,
         description: "Body is required",
@@ -138,7 +141,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       );
 
       if (response.status === 201) {
-        handleClose(response.data.topic);
+        
         setFormData({
           title: "",
           category: "",
@@ -146,6 +149,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
           image: "",
         });
         setSelectedTags([]);
+        handleClose(response.data.topic);
       } else {
         console.error("Failed to create post:", response.statusText);
         toast.error("Something Went Wrong");
@@ -239,7 +243,9 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
     }
   }, [data]);
 
-  console.log('activeScreen',activeScreen)
+
+
+
   return (
     <div>
       <Loader loading={loading} />

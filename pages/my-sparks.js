@@ -129,6 +129,23 @@ export default function MySparks() {
     Router.push("/");
   }
 
+
+  useEffect(() => {
+    // const handleRouteChange = (url) => {
+    //   logPageView(url);
+    // };
+
+    // Router.events.on('routeChangeComplete', handleRouteChange);
+
+    // return () => {
+    //   Router.events.off('routeChangeComplete', handleRouteChange);
+    // };
+
+    console.log('Router===========<',Router.events)
+  }, [Router.events]);
+
+  
+
   return (
     <main className="p-3">
       <Loader loading={loading} />
@@ -147,9 +164,9 @@ export default function MySparks() {
                 className="grow border p-2 rounded-lg"
                 placeholder="Search sparks..."
               />
-              <button className="flex items-center border rounded-lg p-2 ">
+              {/* <button className="flex items-center border rounded-lg p-2 ">
                 <CiFilter /> Filter
-              </button>
+              </button> */}
               <button
                 onClick={() => {
                   // Router.push("/add-sparks");
@@ -232,6 +249,7 @@ export default function MySparks() {
               );
               setEditFormId("");
             }
+            setEditFormData({})
             setActiveScreen("my_spark");
           }}
           handleBack={(e) => {

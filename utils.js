@@ -19,8 +19,6 @@ export const formatTimeAgo = (dateString) => {
 
   return `${Math.floor(diffInSeconds / 86400)} days ago`;
 };
-
-
 export const nestReplies = (comments) => {
   // Step 1: Filter main comments (those without commentId)
   const mainComments = comments.filter(comment => !comment.commentId);

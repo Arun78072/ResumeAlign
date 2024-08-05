@@ -22,6 +22,7 @@ export default function Post() {
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
   const [comments, setComments] = useState([]);
+  const [buttonDisabled, setButtonDisabled] = useState(false);
   const [messageString, setMessageString] = useState("");
 
   const router = useRouter();
@@ -61,6 +62,7 @@ export default function Post() {
 
   // For Like Dislike All actions
   const handleAction = async (endpoint, type, id) => {
+    setButtonDisabled(true);
     try {
       const response = await axios.post(
         `${baseUrl}/api/post/like_dislike_action`,
@@ -70,7 +72,6 @@ export default function Post() {
 
       if (response.status === 200) {
         let newPostData = { ...postData };
-
         switch (endpoint) {
           case "add_actions":
             if (type === "Like") {
@@ -116,10 +117,13 @@ export default function Post() {
     } catch (e) {
       setLoading(false);
       toast.error("Something went wrong");
+    } finally {
+      setButtonDisabled(false);
     }
   };
 
   const handleVotes = async (value) => {
+    setButtonDisabled(true);
     try {
       const response = await axios.post(
         `${baseUrl}/api/post/handle_vote`,
@@ -132,17 +136,21 @@ export default function Post() {
           isVoted: !value,
           voteCount: value ? postData.voteCount - 1 : postData.voteCount + 1,
         });
-        toast.success("Successfully Update votes");
+        // if (!value) {
+        //   toast.success("Successfully Add Votes");
+        // }
       }
     } catch (e) {
       setLoading(false);
       toast.error("Something went wrong");
+    } finally {
+      setButtonDisabled(false);
     }
   };
 
   // Comments APIS
   const addCommentApi = async () => {
-    if (messageString.length < 2) {
+    if (messageString.trim().length < 2) {
       toast.warning("Message is too short.");
       return;
     }
@@ -158,14 +166,13 @@ export default function Post() {
         { headers: { "Content-Type": "application/json" } }
       );
 
-      console.log("response00000000000000 ===>", response);
       if (response.status === 200) {
         const newMessage = {
           ...response.data.data,
           user: session.user,
           reply: [],
         };
-        setComments((prevComments) => [...prevComments, newMessage]);
+        setComments((prevComments) => [newMessage ,...prevComments ]);
         setMessageString("");
       } else {
         toast.error("Something went wrong");
@@ -202,8 +209,8 @@ export default function Post() {
                 className="rounded-full w-[60px] h-[60px]"
               />
               <h4 className="mr-auto">{postData?.user?.name}</h4>
-
               <button
+                disabled={buttonDisabled}
                 onClick={() => {
                   handleVotes(postData.isVoted);
                 }}
@@ -216,6 +223,7 @@ export default function Post() {
               </button>
               <span className="flex items-center gap-2">
                 <button
+                  disabled={buttonDisabled}
                   className={
                     postData.isLiked
                       ? "cursor-pointer text-blue-900"
@@ -233,9 +241,9 @@ export default function Post() {
                 </button>
                 {postData?.likeCount}
               </span>
-
               <span className="flex items-center gap-2">
                 <button
+                  disabled={buttonDisabled}
                   className={
                     postData.isDisliked
                       ? "cursor-pointer text-red-500"
@@ -262,6 +270,7 @@ export default function Post() {
                 <AiOutlineDollarCircle /> {postData?.tip}
               </span>
             </div>
+
             {postData?.tags?.length > 0 && (
               <div className="flex items-center gap-2 my-3">
                 Tags :

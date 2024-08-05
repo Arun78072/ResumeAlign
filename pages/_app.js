@@ -15,7 +15,7 @@ export default function App({ Component, pageProps }) {
         <Component {...pageProps} />
         <ToastContainer
           position="top-center"
-          autoClose={2000}
+          autoClose={1000}
           hideProgressBar={true}
           pauseOnHover={false}
           closeOnClick

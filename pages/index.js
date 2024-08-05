@@ -21,18 +21,18 @@ export default function Home() {
       if (response.status == 200) {
         const data = response.data;
         setPostData(data.data.reverse());
-        setLoading(false);
       } else {
         toast.error("Something went wrong");
-        setLoading(false);
       }
     } catch (e) {
       console.log("Error fetching posts:", e);
-      setLoading(false);
       toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
   useEffect(() => {
+    setLoading(true);
     getAllPosts();
   }, []);
 
@@ -97,7 +97,7 @@ export default function Home() {
             </p> */}
           </div>
           {/* Articles */}
-          <div className="grid place-items-center gap-12 py-3 md:grid-cols-2 lg:pt-8 lg:grid-cols-3">
+          <div className="grid place-items-center py-3 md:grid-cols-2 lg:pt-8 lg:grid-cols-3">
             {postData?.map((item, index) => {
               return (
                 <div className="grid gap-2.5 w-80 h-[579px]" key={index}>
