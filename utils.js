@@ -20,16 +20,12 @@ export const formatTimeAgo = (dateString) => {
   return `${Math.floor(diffInSeconds / 86400)} days ago`;
 };
 export const nestReplies = (comments) => {
-  // Step 1: Filter main comments (those without commentId)
   const mainComments = comments.filter(comment => !comment.commentId);
 
-  // Step 2: Create a map of main comments by their _id for easy lookup
   const commentMap = mainComments.reduce((acc, comment) => {
     acc[comment._id] = { ...comment, reply: [] };  // Initialize reply array
     return acc;
   }, {});
-
-  // Step 3: Filter replies (those with commentId) and push them into the corresponding main comment's reply array
   comments.forEach(comment => {
     if (comment.commentId) {
       const parentComment = commentMap[comment.commentId];
@@ -39,7 +35,6 @@ export const nestReplies = (comments) => {
     }
   });
 
-  // Return the main comments with their nested replies
   return Object.values(commentMap);
 };
 

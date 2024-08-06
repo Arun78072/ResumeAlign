@@ -33,7 +33,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
 
   const editor = useRef(null);
   const [content, setContent] = useState("");
-  
+
   const config = useMemo(
     () => ({
       uploader: {
@@ -141,7 +141,6 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       );
 
       if (response.status === 201) {
-        
         setFormData({
           title: "",
           category: "",
@@ -234,7 +233,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
   useEffect(() => {
     if (data.formId) {
       setFormData(data.formData);
-      setContent(data.formData.description)
+      setContent(data.formData.description);
       setSelectedTags(data.selectedTags);
       setEditFormId(data.formId);
       setActiveScreen("edit_spark");
@@ -242,9 +241,6 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       setActiveScreen("add_spark");
     }
   }, [data]);
-
-
-
 
   return (
     <div>
@@ -267,26 +263,6 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
           </h1>
           <h1 className="font-semibold ml-6 text-3xl">Create / Edit Spark</h1>
           <div className="flex flex-col md:flex-row gap-6 p-5">
-            {/* <div className="relative p-[40px] w-full md:w-[308px] h-[374px] pt-10 pb-10 pl-5 pr-5 rounded-xl border-2 border-dashed border-[#000] bg-[#e5e7eb] overflow-hidden">
-        <input
-          type="file"
-          accept="image/jpeg, image/jpg, image/png"
-          onChange={(e) => {
-            setFormData({ ...formData, image: e.target.files[0] });
-          }}
-          className="absolute inset-0 w-full h-full opacity-0"
-        />
-        <p className="w-full h-full flex items-center justify-center">
-          Upload Your Blog Image
-        </p>
-        {formData.image && (
-          <img
-            src={`${URL.createObjectURL(formData.image)}`}
-            className="absolute h-full w-full left-0 top-0 object-cover"
-          />
-        )}
-      </div> */}
-
             <div className="flex flex-col w-full" style={{ flex: 1 }}>
               <div className="relative" onBlur={handleBlur}>
                 <label className="block">Select Tags</label>
@@ -388,19 +364,7 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
                 />
                 <p className="text-xs text-red-500">{error.image}</p>
               </div>
-              {/* <div>
-                <label>Body *</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
-                  placeholder="Body text for your Spark. You can use mark down"
-                  rows="5"
-                />
-                <p className="text-xs text-red-500">{error.description}</p>
-              </div> */}
+            
 
               <div className="removed_default_css">
                 <label>Body *</label>

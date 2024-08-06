@@ -185,7 +185,8 @@ export default function Header() {
                 />
               </button>
               {profileBox ? (
-                <div className="absolute shadow-custom p-4 w-[200px] right-0 rounded-lg bg-white">
+                <>
+                <div className="absolute shadow-custom p-4 w-[200px] right-0 rounded-lg bg-white z-50">
                   <button
                     className="text-2xl block ml-auto"
                     onClick={() => {
@@ -206,6 +207,8 @@ export default function Header() {
                     Logout
                   </button>
                 </div>
+                <div onClick={()=> setProfileBox(false)} className="fixed inset-0 w-full h-full backdrop-blur-[2px] cursor-pointer bg-[#00000026]"></div>
+                </>
               ) : (
                 ""
               )}

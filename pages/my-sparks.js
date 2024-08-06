@@ -4,13 +4,14 @@ import { baseUrl } from "@/utils";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import { BiSolidEdit } from "react-icons/bi";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { useSession, getSession } from "next-auth/react";
 import ConfirmationBox from "@/components/ConfirmationBox/";
 import Loader from "@/components/Loader";
 import CreateEditSpark from "@/components/Form/CreateEditSpark";
+
 export default function MySparks() {
   const { data: session, status } = useSession();
   const [searchQuery, setSearchQuery] = useState(undefined);
@@ -21,7 +22,16 @@ export default function MySparks() {
   const [confirmationBox, setConfirmationBox] = useState(false);
   const [deleteSparkId, setDeleteSparkId] = useState("");
   const [editFormData, setEditFormData] = useState({});
-  // Tags
+  const [searchError, setSearchError] = useState("");
+  const { pathname, query } = useRouter();
+
+  // If user is not Loged in
+  if (status === "unauthenticated") {
+    Router.push("/");
+  }
+  useEffect(() => {
+    getPosts();
+  }, []);
 
   const getPosts = async () => {
     try {
@@ -107,44 +117,35 @@ export default function MySparks() {
       formId: item._id,
     });
     setEditFormId(item._id);
+    Router.push("/my-sparks?edit-spark");
     setActiveScreen("edit_spark");
   };
 
-  useEffect(() => {
-    getPosts();
-  }, []);
-
   // When user search
   useEffect(() => {
-    if (typeof searchQuery == "string") {
-      const searchVal = setTimeout(() => {
-        searchSpark(searchQuery);
-      }, 1000);
-      return () => clearTimeout(searchVal);
+    if (typeof searchQuery === "string") {
+      const trimmedQuery = searchQuery.trim();
+      if (trimmedQuery.length < 3 && trimmedQuery.length > 0) {
+        setSearchError("Min 3 Characters Required");
+        return;
+      }
+      if (trimmedQuery.length >= 3 || trimmedQuery.length === 0) {
+        setSearchError("");
+        const searchVal = setTimeout(() => {
+          searchSpark(trimmedQuery);
+        }, 1000);
+        return () => clearTimeout(searchVal);
+      }
     }
   }, [searchQuery]);
 
-  // If user is not Loged in
-  if (status === "unauthenticated") {
-    Router.push("/");
-  }
-
-
   useEffect(() => {
-    // const handleRouteChange = (url) => {
-    //   logPageView(url);
-    // };
-
-    // Router.events.on('routeChangeComplete', handleRouteChange);
-
-    // return () => {
-    //   Router.events.off('routeChangeComplete', handleRouteChange);
-    // };
-
-    console.log('Router===========<',Router.events)
-  }, [Router.events]);
-
-  
+    if ("create-spark" in query || "edit-spark" in query) {
+      setEditFormData({})
+    } else {
+      setActiveScreen("my_spark");
+    }
+  }, [query]);
 
   return (
     <main className="p-3">
@@ -169,7 +170,7 @@ export default function MySparks() {
               </button> */}
               <button
                 onClick={() => {
-                  // Router.push("/add-sparks");
+                  Router.push("/my-sparks?create-spark");
                   setActiveScreen("add_spark");
                 }}
                 className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
@@ -177,6 +178,7 @@ export default function MySparks() {
                 Create Spark
               </button>
             </div>
+            <p className="text-red-500 ml-2">{searchError}</p>
             <div className="overflow-x-auto">
               <table className="min-w-full bg-white mt-5">
                 <thead>
@@ -249,7 +251,7 @@ export default function MySparks() {
               );
               setEditFormId("");
             }
-            setEditFormData({})
+            setEditFormData({});
             setActiveScreen("my_spark");
           }}
           handleBack={(e) => {
