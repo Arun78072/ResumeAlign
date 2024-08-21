@@ -1,5 +1,5 @@
-import { useRouter } from "next/router";
-import { BiDislike, BiLike } from "react-icons/bi";
+import Router, { useRouter } from "next/router";
+import { BiDislike, BiLike, BiSolidEdit } from "react-icons/bi";
 import {
   AiFillDislike,
   AiFillLike,
@@ -16,17 +16,20 @@ import { FaHeart } from "react-icons/fa";
 import { LuSendHorizonal } from "react-icons/lu";
 import { useSession } from "next-auth/react";
 import CommentBox from "@/components/CommentBox";
+import { RiDeleteBinFill } from "react-icons/ri";
+import ConfirmationBox from "@/components/ConfirmationBox";
 
-export default function Post() {
+export default function ViewPost() {
   const [postData, setPostData] = useState({});
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
   const [comments, setComments] = useState([]);
+  const [confirmationBox, setConfirmationBox] = useState(false);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [messageString, setMessageString] = useState("");
 
   const router = useRouter();
-  const { "post-slug": slug } = router.query;
+  const { postSlug  } = router.query;
 
   const getSparkDetailsApi = async (url) => {
     setLoading(true);
@@ -44,19 +47,18 @@ export default function Post() {
 
         setPostData({ ...data.data.posts, user: data.data.user });
         setComments(nestReplies(data.data.comment));
-        setLoading(false);
       } else {
         toast.error("Something went wrong");
-        setLoading(false);
       }
     } catch (e) {
       if (e?.response?.data?.error == "User not authenticated") {
         toast.error("User not authenticated");
       } else {
-        setLoading(false);
         toast.error("Something went wrong");
       }
       router.push("/");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -172,7 +174,7 @@ export default function Post() {
           user: session.user,
           reply: [],
         };
-        setComments((prevComments) => [newMessage ,...prevComments ]);
+        setComments((prevComments) => [newMessage, ...prevComments]);
         setMessageString("");
       } else {
         toast.error("Something went wrong");
@@ -185,15 +187,54 @@ export default function Post() {
     }
   };
 
-  useEffect(() => {
-    if (slug) {
-      getSparkDetailsApi(slug);
+  // Handle Delete Spark
+
+  const handleDelete = async () => {
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/post/delete_spark`,
+        {
+          spark_id: postData._id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response?.data?.postDelete) {
+        toast.success("Successfully Delete Spark");
+        Router.push("/my-sparks?create-spark");
+      } else {
+        toast.error("Something went wrong");
+      }
+      setConfirmationBox(false);
+    } catch (e) {
+      toast.error("Something went wrong");
     }
-  }, [slug]);
+  };
+
+  useEffect(() => {
+    if (postSlug) {
+      getSparkDetailsApi(postSlug);
+    }
+  }, [postSlug]);
+  
 
   return (
     <main>
+      {/* Loader === */}
       <Loader loading={loading} />
+      {/* Confirmation box for delete spark */}
+      <ConfirmationBox
+        open={confirmationBox}
+        title={"Are you sure to delete this Spark"}
+        handleClick={() => {
+          handleDelete();
+        }}
+        handleClose={() => setConfirmationBox(false)}
+      />
+
       <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
         <div>
           <h1 className="font-medium lg:text-6xl text-4xl">
@@ -209,7 +250,29 @@ export default function Post() {
                 className="rounded-full w-[60px] h-[60px]"
               />
               <h4 className="mr-auto">{postData?.user?.name}</h4>
-              <button
+              {session?.user?.id === postData?.user?._id && (
+                <>
+                  <button
+                    onClick={() => {
+                      Router.push(`/posts/edit/${postData._id}`);
+                    }}
+                    className="text-xl"
+                  >
+                    <BiSolidEdit />
+                  </button>
+
+                  <button
+                    className="text-red-500 text-xl"
+                    onClick={() => {
+                      setConfirmationBox(true);
+                    }}
+                  >
+                    <RiDeleteBinFill />
+                  </button>
+                </>
+              )}
+
+              {/* <button
                 disabled={buttonDisabled}
                 onClick={() => {
                   handleVotes(postData.isVoted);
@@ -220,7 +283,7 @@ export default function Post() {
               >
                 <FaHeart />{" "}
                 <span className="text-black">{postData?.voteCount}</span>
-              </button>
+              </button> */}
               <span className="flex items-center gap-2">
                 <button
                   disabled={buttonDisabled}

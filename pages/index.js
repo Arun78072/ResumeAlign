@@ -136,7 +136,7 @@ export default function Home() {
                   </div> */}
                   {/* Heading */}
                   <Link
-                    href={item?._id}
+                    href={`/posts/view/${item?._id}`}
                     className="text-2xl h-24 hover:text-gray-400 duration-200"
                     style={{
                       display: "-webkit-box",

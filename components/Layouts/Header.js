@@ -62,25 +62,55 @@ export default function Header() {
             <div className="flex flex-col gap-1">
               {session ? (
                 <>
-                  <Link className="p-8 border-b" href="/chat" onClick={() => setMenuBox(false)}>
+                  <Link
+                    className="p-8 border-b"
+                    href="/chat"
+                    onClick={() => setMenuBox(false)}
+                  >
                     Chat
                   </Link>
-                  <Link className="p-8 border-b" href="/my-sparks" onClick={() => setMenuBox(false)}>
-                    My Spark
+                  <Link
+                    className="p-8 border-b"
+                    href="/posts/my-sparks"
+                    onClick={() => setMenuBox(false)}
+                  >
+                    Sparks
                   </Link>
-                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
+                  <Link
+                    className="hover:text-gray-600 duration-200"
+                    href="/bounties"
+                  >
+                    Bounties
+                  </Link>
+                  <Link
+                    className="p-8 border-b"
+                    href="/"
+                    onClick={() => setMenuBox(false)}
+                  >
                     About
                   </Link>
                 </>
               ) : (
                 <>
-                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
+                  <Link
+                    className="p-8 border-b"
+                    href="/"
+                    onClick={() => setMenuBox(false)}
+                  >
                     Categories
                   </Link>
-                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
+                  <Link
+                    className="p-8 border-b"
+                    href="/"
+                    onClick={() => setMenuBox(false)}
+                  >
                     Membership
                   </Link>
-                  <Link className="p-8 border-b" href="/" onClick={() => setMenuBox(false)}>
+                  <Link
+                    className="p-8 border-b"
+                    href="/"
+                    onClick={() => setMenuBox(false)}
+                  >
                     Resources
                   </Link>
                 </>
@@ -145,14 +175,17 @@ export default function Header() {
                 </Link>
                 <Link
                   className="hover:text-gray-600 duration-200"
-                  href="/my-sparks"
+                  href="/posts/my-sparks"
                 >
-                  My Spark
+                  Sparks
                 </Link>
                 <Link
                   className="hover:text-gray-600 duration-200"
-                  href="/"
+                  href="/bounties"
                 >
+                  Bounties
+                </Link>
+                <Link className="hover:text-gray-600 duration-200" href="/">
                   About
                 </Link>
               </>
@@ -186,28 +219,31 @@ export default function Header() {
               </button>
               {profileBox ? (
                 <>
-                <div className="absolute shadow-custom p-4 w-[200px] right-0 rounded-lg bg-white z-50">
-                  <button
-                    className="text-2xl block ml-auto"
-                    onClick={() => {
-                      setProfileBox(false);
-                    }}
-                  >
-                    <IoClose />
-                  </button>
-                  <img
-                    src={session.user.image}
-                    className="w-[100px] rounded-full m-auto"
-                  />
-                  <p className="text-center my-3"> {session.user.name} </p>
-                  <button
-                    onClick={() => signOut({ callbackUrl: '/' })}
-                    className="text-base w-full text-center font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5  hover:bg-gray-800"
-                  >
-                    Logout
-                  </button>
-                </div>
-                <div onClick={()=> setProfileBox(false)} className="fixed inset-0 w-full h-full backdrop-blur-[2px] cursor-pointer bg-[#00000026]"></div>
+                  <div className="absolute shadow-custom p-4 w-[200px] right-0 rounded-lg bg-white z-50">
+                    <button
+                      className="text-2xl block ml-auto"
+                      onClick={() => {
+                        setProfileBox(false);
+                      }}
+                    >
+                      <IoClose />
+                    </button>
+                    <img
+                      src={session.user.image}
+                      className="w-[100px] rounded-full m-auto"
+                    />
+                    <p className="text-center my-3"> {session.user.name} </p>
+                    <button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="text-base w-full text-center font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5  hover:bg-gray-800"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                  <div
+                    onClick={() => setProfileBox(false)}
+                    className="fixed inset-0 w-full h-full backdrop-blur-[2px] cursor-pointer bg-[#00000026]"
+                  ></div>
                 </>
               ) : (
                 ""

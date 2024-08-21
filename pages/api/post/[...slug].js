@@ -168,7 +168,7 @@ export default async function handler(req, res) {
           description,
           category,
           image,
-          userId,
+          // userId,
           tags,
         },
         { new: true }

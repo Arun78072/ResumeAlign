@@ -5,12 +5,12 @@ import { IoClose } from "react-icons/io5";
 import { toast } from "react-toastify";
 import Loader from "../Loader";
 import dynamic from "next/dynamic";
-import { Router } from "next/router";
+import Router from "next/router";
 
 /* Using dynamic import of Jodit component as it can't render in server side*/
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
 
-export default function CreateEditSpark({ data, handleClose, handleBack }) {
+export default function CreateEditSpark({ data, handleClose }) {
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [searchTag, setSearchTag] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
@@ -141,18 +141,20 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       );
 
       if (response.status === 201) {
-        setFormData({
-          title: "",
-          category: "",
-          description: "",
-          image: "",
-        });
-        setSelectedTags([]);
-        handleClose(response.data.topic);
+        const message =
+          activeScreen === "edit_spark"
+            ? "Successfully Updated Spark"
+            : "Successfully Created Spark";
+        toast.success(message);
+        if (activeScreen === "edit_spark") {
+          Router.push(`/my-sparks`);
+        } else {
+          handleClose(response.data.topic);
+        }
       } else {
-        console.error("Failed to create post:", response.statusText);
         toast.error("Something Went Wrong");
       }
+
       setLoading(false);
     } catch (e) {
       setLoading(false);
@@ -231,11 +233,11 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
   }, [searchTag]);
 
   useEffect(() => {
-    if (data.formId) {
-      setFormData(data.formData);
-      setContent(data.formData.description);
-      setSelectedTags(data.selectedTags);
-      setEditFormId(data.formId);
+    if (data._id) {
+      setFormData(data);
+      setContent(data.description);
+      setSelectedTags(data.tags);
+      setEditFormId(data._id);
       setActiveScreen("edit_spark");
     } else {
       setActiveScreen("add_spark");
@@ -247,20 +249,6 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
       <Loader loading={loading} />
       <section className="w-full mt-32 my-5">
         <div className="max-w-screen-lg mx-auto">
-          <h1
-            className="font-semibold ml-6 text-3xl my-4 cursor-pointer"
-            onClick={() => {
-              handleBack("my_spark");
-              setFormData({
-                title: "",
-                category: "",
-                description: "",
-                image: "",
-              });
-            }}
-          >
-            My Sparks
-          </h1>
           <h1 className="font-semibold ml-6 text-3xl">Create / Edit Spark</h1>
           <div className="flex flex-col md:flex-row gap-6 p-5">
             <div className="flex flex-col w-full" style={{ flex: 1 }}>
@@ -364,7 +352,6 @@ export default function CreateEditSpark({ data, handleClose, handleBack }) {
                 />
                 <p className="text-xs text-red-500">{error.image}</p>
               </div>
-            
 
               <div className="removed_default_css">
                 <label>Body *</label>
