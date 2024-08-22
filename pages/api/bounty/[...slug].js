@@ -40,7 +40,7 @@ export default async function handler(req, res) {
       const bounty = await Bounty.findOne({
         _id: bountyId,
         isDelete: false,
-      }).populate("spark.id");
+      }).populate("sparks.spark");
 
       if (!bounty._id) {
         res.status(404).json({ error: "Invalid Spark Id" });
@@ -99,11 +99,20 @@ export default async function handler(req, res) {
       const userId = req.user.id;
       const findSpark = await Post.findOne({ _id: sparkId, userId });
       if (!findSpark) {
-        res.status(404).json({ error: "Invalid Spark Id" });
+        return res.status(404).json({ error: "Invalid Spark Id" });
       }
       const findBounty = await Bounty.findOne({ _id: bountyId });
       if (findBounty.user.toString() === userId) {
-        res.status(404).json({ error: "You can't submit your own Spark" });
+        return res
+          .status(404)
+          .json({ error: "You can't submit your own Spark" });
+      }
+
+      if (
+        findBounty.sparks.filter((item) => item.spark.toString() === sparkId)
+          .length > 0
+      ) {
+        return res.status(404).json({ error: "Duplicate spark Found" });
       }
       const updateBounty = await Bounty.findOneAndUpdate(
         { _id: bountyId },
@@ -120,16 +129,16 @@ export default async function handler(req, res) {
         }
       );
       if (!updateBounty) {
-        res.status(404).json({ error: "Something Went Wrong" });
+        return res.status(404).json({ error: "Something Went Wrong" });
       }
-      res.status(201).json({
+      return res.status(200).json({
         message: "Spark submitted successfully.",
-        bounty: updateBounty,
-        status: 201,
+        data: { spark: findSpark, dateAdded: new Date() },
+        status: 200,
       });
     } catch (error) {
       console.error("Error creating Bounty:", error);
-      res
+      return res
         .status(500)
         .json({ error: "Something went wrong while creating the Bounty" });
     }

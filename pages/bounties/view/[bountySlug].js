@@ -8,7 +8,7 @@ import {
 } from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { baseUrl, nestReplies } from "@/utils";
+import { baseUrl, formateDate, nestReplies } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
 import { AiOutlineLike } from "react-icons/ai";
@@ -19,6 +19,7 @@ import CommentBox from "@/components/CommentBox";
 import { RiDeleteBinFill } from "react-icons/ri";
 import ConfirmationBox from "@/components/ConfirmationBox";
 import DialogBox from "@/components/DialogBox";
+import Link from "next/link";
 
 export default function ViewBounty() {
   const [bountyData, setBountyData] = useState({});
@@ -26,7 +27,6 @@ export default function ViewBounty() {
   const { data: session } = useSession();
   const [confirmationBox, setConfirmationBox] = useState(false);
   const [submitSparkBox, setSubmitSparkBox] = useState(false);
-  const [posts, setPosts] = useState([]);
   const router = useRouter();
   const { bountySlug } = router.query;
 
@@ -62,7 +62,6 @@ export default function ViewBounty() {
   const submitSpark = async (e) => {
     e.preventDefault();
     const sparkId = e.target.elements.sparkId.value;
-    console.log("Spark ID:", sparkId);
     setLoading(true);
     try {
       const response = await axios.post(
@@ -74,16 +73,17 @@ export default function ViewBounty() {
           },
         }
       );
-      console.log("response ==========> ", response);
-      // if (response.status == 200) {
-      //   const data = response.data;
-      //   setBountyData({ ...data.data.bounty, user: data.data.user });
-      // } else {
-      //   toast.error("Something went wrong");
-      // }
+      if (response.status == 200) {
+        setBountyData({
+          ...bountyData,
+          sparks: [...bountyData.sparks, response.data.data],
+        });
+        toast.success("Successfully submit spark");
+        setSubmitSparkBox(false);
+      }
     } catch (e) {
-      if (e?.response?.data?.error == "User not authenticated") {
-        toast.error("User not authenticated");
+      if (e?.response?.data?.error) {
+        toast.error(e?.response?.data?.error);
       } else {
         toast.error("Something went wrong");
       }
@@ -124,7 +124,7 @@ export default function ViewBounty() {
       getBountyDetailsApi(bountySlug);
     }
   }, [bountySlug]);
-
+  // console.log("bountyData ========> ", bountyData);
   return (
     <main>
       {/* Loader === */}
@@ -139,6 +139,7 @@ export default function ViewBounty() {
         handleClose={() => setConfirmationBox(false)}
       />
 
+      {/* DialogBox for show box for submit spark */}
       <DialogBox open={submitSparkBox}>
         <form onSubmit={submitSpark}>
           <h3>Spark ID</h3>
@@ -208,23 +209,7 @@ export default function ViewBounty() {
             </span>
           </div>
 
-          {bountyData?.tags?.length > 0 && (
-            <div className="flex items-center gap-2 my-3">
-              Tags :
-              {bountyData?.tags?.map((item, ix) => {
-                return (
-                  <div className="bg-blue-200 rounded px-3" key={ix}>
-                    {item.name}
-                  </div>
-                );
-              })}{" "}
-            </div>
-          )}
-
-          <div
-            dangerouslySetInnerHTML={{ __html: bountyData?.description }}
-            className="removed_default_css"
-          ></div>
+          <div className="removed_default_css"> {bountyData?.description}</div>
         </div>
 
         <section className="w-full my-5">
@@ -253,25 +238,27 @@ export default function ViewBounty() {
                   </tr>
                 </thead>
                 <tbody>
-                  {posts?.map((row, ix) => (
+                  {bountyData.sparks?.map((row, ix) => (
                     <tr key={ix} className="border-b">
                       <td className="text-left py-2 px-4">
-                        <Link href={`/bounties/view/${row._id}`}>
-                          {row.title}
+                        <Link href={`/posts/view/${row.spark._id}`}>
+                          {row?.spark.title}
                         </Link>
                       </td>
                       <td className="text-left py-2 px-4">
-                        {row?.voteCount || 0}{" "}
+                        {row?.spark.voteCount || 0}{" "}
                       </td>
                       <td className="text-left py-2 px-4">
-                        {row?.commentCount || 0}
+                        {row?.spark.commentCount || 0}
                       </td>
-                      <td className="text-left py-2 px-4">{row?.views || 0}</td>
+                      <td className="text-left py-2 px-4">
+                        {formateDate(row.dateAdded)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {posts.length == 0 ? (
+              {bountyData.sparks?.length == 0 ? (
                 <h1 className="text-center mt-3">No Spark Found</h1>
               ) : (
                 ""
