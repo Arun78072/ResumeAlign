@@ -39,7 +39,7 @@ console.log('posts ===> ',posts)
           <Loader loading={loading} />
       ) : (
         <div>
-          <h1>My Bounty </h1>
+          <h1>My Bounty File</h1>
           {posts.map((item)=>{
             <div>
 
