@@ -1,6 +1,6 @@
 import checkAuth from "../middleware/checkAuth";
 import axios from "axios";
-import { backendUrl} from "@/utils";
+import { backendUrl } from "@/utils";
 import connectMongoDB from "@/lib/mongodb";
 import Post from "@/models/post";
 import User from "@/models/user";
@@ -64,10 +64,10 @@ export default async function handler(req, res) {
         isLiked: comment.like.some((li) => li.user.toString() === userId),
       }));
 
-      posts.likeCount =
-        findLikeCount.filter((item) => item.type === "Like").length || 0;
-      posts.disLikeCount =
-        findLikeCount.filter((item) => item.type === "Dislike").length || 0;
+      // posts.likeCount =
+      //   findLikeCount.filter((item) => item.type === "Like").length || 0;
+      // posts.disLikeCount =
+      //   findLikeCount.filter((item) => item.type === "Dislike").length || 0;
       posts.isLiked =
         findLikeCount.filter(
           (item) => item.userId === userId && item.type === "Like"
@@ -101,7 +101,7 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "all_spark") {
     try {
-      const posts = await Post.find({ deleted: false });
+      const posts = await Post.find({ deleted: false }).sort({likeCount:-1});
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",
@@ -229,7 +229,6 @@ export default async function handler(req, res) {
     const userId = req.user.id;
     try {
       let responseMessage;
-
       if (endpoint === "add_actions") {
         const addAction = await LikeDislike.create({
           postId: id,
@@ -239,6 +238,11 @@ export default async function handler(req, res) {
         if (!addAction) {
           return res.status(404).json({ error: "No Record Found" });
         }
+        const updateField = type === "Like" ? "likeCount" : "disLikeCount";
+        await Post.findOneAndUpdate(
+          { _id: id },
+          { $inc: { [updateField]: 1 } }
+        );
         responseMessage = `Spark ${type} successfully`;
       } else if (endpoint === "update_actions") {
         const updateAction = await LikeDislike.findOneAndUpdate(
@@ -254,6 +258,12 @@ export default async function handler(req, res) {
         if (!updateAction) {
           return res.status(404).json({ error: "No Record Found" });
         }
+        const updateField = type === "Like" ? "likeCount" : "disLikeCount";
+        const deteleField = type === "Like" ? "disLikeCount" : "likeCount";
+        await Post.findOneAndUpdate(
+          { _id: id },
+          { $inc: { [updateField]: 1, [deteleField]: -1 } }
+        );
         responseMessage = "Post Action Updated successfully";
       } else if (endpoint === "delete_actions") {
         const findPost = await LikeDislike.findOneAndDelete({
@@ -263,6 +273,11 @@ export default async function handler(req, res) {
         if (!findPost) {
           return res.status(404).json({ error: "No Record Found" });
         }
+        const updateField = type === "Like" ? "likeCount" : "disLikeCount";
+        await Post.findOneAndUpdate(
+          { _id: id },
+          { $inc: { [updateField]: -1 } }
+        );
         responseMessage = "Post Action Deleted successfully";
       } else {
         return res.status(400).json({ error: "Invalid action" });
@@ -470,7 +485,7 @@ export default async function handler(req, res) {
             { commentId: commentId, user: userId },
           ],
         });
-        console.log('type ==============>',type ,findComment)
+        console.log("type ==============>", type, findComment);
         if (type == "comment") {
           await Post.findOneAndUpdate(
             { _id: findComment[0].postId, deleted: false },
