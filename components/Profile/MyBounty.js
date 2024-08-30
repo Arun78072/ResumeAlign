@@ -3,6 +3,8 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import Loader from "../Loader";
 import { toast } from "react-toastify";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function MyBounty() {
   const [posts, setPosts] = useState([]);
@@ -13,7 +15,7 @@ export default function MyBounty() {
 
   const getPosts = async () => {
     try {
-      const response = await axios.get(`${baseUrl}/api/post/my_sparks`, {
+      const response = await axios.get(`${baseUrl}/api/bounty/my_bounty`, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -32,20 +34,30 @@ export default function MyBounty() {
       }
     }
   };
-console.log('posts ===> ',posts)
   return (
     <>
       {loading ? (
-          <Loader loading={loading} />
+        <Loader loading={loading} />
       ) : (
         <div>
-          <h1>My Bounty File</h1>
-          {posts.map((item)=>{
-            <div>
-
-                sds
-            </div>
-          })}
+          <div className="">
+            {posts?.map((item, index) => {
+              return (
+                <div
+                  className="shadow-custom w-full p-2 rounded-lg my-3"
+                  key={index}
+                >
+                  <Link href={`/bounties/view/${item?._id}`}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl">{item?.title}</h3>
+                      <h3>Total Sparks : {item?.sparks.length}</h3>
+                    </div>
+                    <p>{item?.description}</p>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </>

@@ -10,19 +10,19 @@ export default async function handler(req, res) {
   await checkAuth(req, res);
   await connectMongoDB();
   const { slug } = req.query;
-  if (slug[0] === "my_sparks") {
+  if (slug[0] === "my_bounty") {
     try {
       if (!req.user || !req.user.id) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-      const posts = await Post.find({
-        userId: req.user.id,
-        deleted: false,
+      const bounty = await Bounty.find({
+        user: req.user.id,
+        isDelete: false,
       });
       res.status(200).json({
         status: 200,
-        message: "Topics fetched successfully",
-        data: posts,
+        message: "Bounty fetched successfully",
+        data: bounty,
       });
     } catch (error) {
       console.error("Error fetching topics:", error);

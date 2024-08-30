@@ -1,14 +1,20 @@
 import MyBounty from "@/components/Profile/MyBounty";
+import MySpark from "@/components/Profile/MySpark";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
 
 export default function Profile() {
-  const { data: session } = useSession();
+  const { data: session,status } = useSession();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("bounties");
+  // If user is not Loged in
+  if (status === "unauthenticated") {
+    Router.push("/");
+  }
+
   console.log("session", session);
   return (
-    <main className="relative max-w-screen-lg mx-auto mt-8">
+    <main className="relative max-w-screen-lg mx-auto mt-8 p-3">
       {loading ? (
         <Loader loading={loading} />
       ) : (
@@ -60,7 +66,13 @@ export default function Profile() {
           </div>
 
           <div>
-            <MyBounty />
+            {activeTab == "bounties" ? (
+              <MyBounty />
+            ) : activeTab == "sparks" ? (
+              <MySpark />
+            ) : (
+              ""
+            )}
           </div>
         </>
       )}

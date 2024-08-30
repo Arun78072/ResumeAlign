@@ -18,6 +18,7 @@ import { useSession } from "next-auth/react";
 import CommentBox from "@/components/CommentBox";
 import { RiDeleteBinFill } from "react-icons/ri";
 import ConfirmationBox from "@/components/ConfirmationBox";
+import DialogBox from "@/components/DialogBox";
 
 export default function ViewPost() {
   const [postData, setPostData] = useState({});
@@ -27,7 +28,7 @@ export default function ViewPost() {
   const [confirmationBox, setConfirmationBox] = useState(false);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [messageString, setMessageString] = useState("");
-
+  const [tipBox ,setTipBox] = useState(false)
   const router = useRouter();
   const { postSlug  } = router.query;
 
@@ -187,6 +188,40 @@ export default function ViewPost() {
     }
   };
 
+  const addTipApi = async (e)=>{
+      e.preventDefault();
+      const amount = e.target.elements.tipAmount.value;
+      setLoading(true);
+      try {
+        const response = await axios.post(
+          `${baseUrl}/api/post/submit_spark`,
+          { amount, sparkId: bountyData._id },
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        if (response.status == 200) {
+          // setBountyData({
+          //   ...bountyData,
+          //   sparks: [...bountyData.sparks, response.data.data],
+          // });
+          toast.success("Successfully submit spark");
+          setTipBox(false);
+        }
+      } catch (e) {
+        if (e?.response?.data?.error) {
+          toast.error(e?.response?.data?.error);
+        } else {
+          toast.error("Something went wrong");
+        }
+        //   router.push("/");
+      } finally {
+        setLoading(false);
+      }
+  }
+
   // Handle Delete Spark
 
   const handleDelete = async () => {
@@ -234,6 +269,36 @@ export default function ViewPost() {
         }}
         handleClose={() => setConfirmationBox(false)}
       />
+
+      {/* Tip Box  */}
+      <DialogBox open={tipBox}>
+        <form onSubmit={addTipApi}>
+          <h3>Give a Tip</h3>
+          <input
+            type="number"
+            name="tipAmount"
+            className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
+            placeholder="enter amount to tip"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTipBox(false);
+              }}
+              className="mt-auto py-2 w-full px-4 font-medium text-sm border rounded-[8px] text-black bg-gray-100 hover:bg-gray-200 lg:text-medium "
+            >
+              Cancle
+            </button>
+            <button
+              type="submit"
+              className="mt-auto  w-full py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+            >
+              Tip
+            </button>
+          </div>
+        </form>
+      </DialogBox>
 
       <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
         <div>
@@ -329,7 +394,7 @@ export default function ViewPost() {
 
                 {postData?.disLikeCount}
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2" onClick={()=>{setTipBox(true)}}>
                 <AiOutlineDollarCircle /> {postData?.tip}
               </span>
             </div>

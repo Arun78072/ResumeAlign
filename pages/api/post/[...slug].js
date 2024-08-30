@@ -572,7 +572,36 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while updating the post" });
     }
-  } else {
+  } else if (slug[0] === "add_tip") {
+    try {
+      const userId = req.user.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const { postId, commentId, replyString } = req.body;
+      const addReply = await Comment.create({
+        postId,
+        user: userId,
+        commentId,
+        comment: replyString,
+      });
+      if (!addReply) {
+        return res
+          .status(404)
+          .json({ error: "Comment not found or update failed" });
+      }
+      res.status(200).json({
+        status: 200,
+        message: "Successfully update vote",
+        data: addReply,
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  }else {
     res.status(405).json({ message: "Method Not Allowed" });
   }
   res.end(`Post: ${slug.join(", ")}`);

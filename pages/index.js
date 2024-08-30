@@ -70,7 +70,7 @@ export default function Home() {
               <div>
                 <Image
                   src={popularPost?.image}
-                  alt="Being with nature"
+                  alt={popularPost?.title}
                   width={445}
                   height={374}
                   className="object-cover h-full w-[445px] h-[500px] rounded-xl hidden lg:block"
@@ -92,10 +92,10 @@ export default function Home() {
                   return (
                     <div className="grid gap-2.5 w-80 h-[579px]" key={index}>
                       {/* Image */}
-                      <div className="">
+                      <div className="mx-auto">
                         <Image
                           src={item?.image}
-                          alt="woman portrait"
+                          alt={item?.title}
                           width={308}
                           height={374}
                           className="object-cover w-[308px] h-[374px] rounded-xl"
