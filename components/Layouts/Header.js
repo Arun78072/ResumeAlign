@@ -188,6 +188,9 @@ export default function Header() {
                 <Link className="hover:text-gray-600 duration-200" href="/">
                   About
                 </Link>
+                <Link className="hover:text-gray-600 duration-200" href="/profile">
+                  Profile
+                </Link>
               </>
             ) : (
               <>

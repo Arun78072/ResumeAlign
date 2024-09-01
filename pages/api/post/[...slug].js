@@ -578,22 +578,23 @@ export default async function handler(req, res) {
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-      const { postId, commentId, replyString } = req.body;
-      const addReply = await Comment.create({
-        postId,
-        user: userId,
-        commentId,
-        comment: replyString,
-      });
-      if (!addReply) {
-        return res
-          .status(404)
-          .json({ error: "Comment not found or update failed" });
-      }
+      const { amount, sparkId } = req.body;
+      console.log('==========amount========>',amount, sparkId,userId)
+      // const addReply = await Comment.create({
+      //   postId,
+      //   user: userId,
+      //   commentId,
+      //   comment: replyString,
+      // });
+      // if (!addReply) {
+      //   return res
+      //     .status(404)
+      //     .json({ error: "Comment not found or update failed" });
+      // }
       res.status(200).json({
         status: 200,
         message: "Successfully update vote",
-        data: addReply,
+        // data: addReply,
       });
     } catch (error) {
       console.error("Error updating post:", error);

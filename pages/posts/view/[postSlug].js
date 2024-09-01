@@ -194,9 +194,9 @@ export default function ViewPost() {
       setLoading(true);
       try {
         const response = await axios.post(
-          `${baseUrl}/api/post/submit_spark`,
-          { amount, sparkId: bountyData._id },
-          {
+          `${baseUrl}/api/wallet/pay_tip`,
+          { amount, sparkId: postData._id , reciverUserId:postData.user._id },
+          { 
             headers: {
               "Content-Type": "application/json",
             },
@@ -255,7 +255,7 @@ export default function ViewPost() {
     }
   }, [postSlug]);
   
-
+console.log('postData',postData)
   return (
     <main>
       {/* Loader === */}
