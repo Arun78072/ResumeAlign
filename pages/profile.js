@@ -1,19 +1,49 @@
 import MyBounty from "@/components/Profile/MyBounty";
 import MySpark from "@/components/Profile/MySpark";
 import Wallet from "@/components/Profile/Wallet";
+import { baseUrl } from "@/utils";
+import axios from "axios";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 export default function Profile() {
   const { data: session, status } = useSession();
   const [loading, setLoading] = useState(false);
+  const [userData, setUserData] = useState({});
   const [activeTab, setActiveTab] = useState("bounties");
   // If user is not Loged in
   if (status === "unauthenticated") {
     Router.push("/");
   }
+  const getUserData = async () => {
+   
+    // setLoading(true);
+    try {
+      const response = await axios.get(`${baseUrl}/api/profile/user_detail`, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (response.status == 200) {
+        setUserData(response.data.data)
+      }
+    } catch (e) {
+      toast.error("Something went wrong");
+      //   router.push("/");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  console.log("session", session);
+  useEffect(() => {
+    if (session?.user?.id) {
+      getUserData();
+    }
+  }, [session]);
+
+
+  
   return (
     <main className="relative max-w-screen-lg mx-auto mt-8 p-3">
       {loading ? (
@@ -72,7 +102,7 @@ export default function Profile() {
             ) : activeTab == "sparks" ? (
               <MySpark />
             ) : activeTab == "wallet" ? (
-              <Wallet />
+              <Wallet data={userData}/>
             ) : (
               ""
             )}

@@ -93,6 +93,37 @@ export default function ViewBounty() {
     }
   };
 
+  const acceptSpark = async (sparkId) => {
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/bounty/accept_spark`,
+        { sparkId, bountyId: bountyData._id },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.status == 200) {
+        // setBountyData({
+        //   ...bountyData,
+        //   sparks: [...bountyData.sparks, response.data.data],
+        // });
+        toast.success("Successfully submit spark");
+        setSubmitSparkBox(false);
+      }
+    } catch (e) {
+      if (e?.response?.data?.error) {
+        toast.error(e?.response?.data?.error);
+      } else {
+        toast.error("Something went wrong");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Handle Delete Spark
   const handleDelete = async () => {
     try {
@@ -235,6 +266,9 @@ export default function ViewBounty() {
                     <th className="text-left py-2 px-4">Votes</th>
                     <th className="text-left py-2 px-4">Comment</th>
                     <th className="text-left py-2 px-4">Date Added</th>
+                    {session?.user?.id === bountyData?.user?._id && (
+                      <th className="text-left py-2 px-4">Action</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -254,6 +288,16 @@ export default function ViewBounty() {
                       <td className="text-left py-2 px-4">
                         {formateDate(row.dateAdded)}
                       </td>
+                      {session?.user?.id === bountyData?.user?._id && (
+                        <td className="text-left py-2 px-4">
+                          <button
+                            className="bg-gray-400 text-black py-2 px-3 rounded-lg text-base font-medium"
+                            onClick={() => acceptSpark(row.spark._id)}
+                          >
+                            Accept
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

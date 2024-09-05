@@ -29,6 +29,11 @@ const bountySchema = new mongoose.Schema(
     amount: { type: Number, default: 0 },
     isDelete: { type: Boolean, default: false },
     sparks: [sparksSchema],
+    status: {
+      type: String,
+      enum: ["ACTIVE", "ONHOLD", "INACTIVE"], 
+      default: "ACTIVE", 
+    },
   },
   {
     timestamps: true,

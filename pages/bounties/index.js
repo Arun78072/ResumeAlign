@@ -157,15 +157,15 @@ export default function Bounties() {
                         {row?.voteCount || 0}{" "}
                       </td>
                       <td className="text-left py-2 px-4">
-                        {row?.commentCount || 0}
+                        {row?.sparks.length || 0}
                       </td>
-                      <td className="text-left py-2 px-4">{row?.views || 0}</td>
+                      <td className="text-left py-2 px-4">{row?.amount || 0}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {posts.length == 0 ? (
-                <h1 className="text-center mt-3">No Spark Found</h1>
+                <h1 className="text-center mt-3">No Bounty Found</h1>
               ) : (
                 ""
               )}

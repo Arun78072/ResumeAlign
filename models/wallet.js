@@ -10,11 +10,12 @@ const walletSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      isIn: ["ACTIVE", "BLOCKED", "INACTIVE"],
-      defaultsTo: "ACTIVE",
+      enum: ["ACTIVE", "BLOCKED", "INACTIVE"],
+      default: "ACTIVE",
     },
 
     amount: { type: Number, default: 0 },
+    balanceOnHold: { type: Number, default: 0 },
   },
   {
     timestamps: true,

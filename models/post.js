@@ -18,6 +18,12 @@ const postSchema = new mongoose.Schema(
     tip: { type: Number, default: 0 },
     deleted: { type: Boolean, default: false },
     image: String,
+    status: {
+      type: String,
+      enum: ["PUBLIC", "INDRAFT", "INACTIVE"],  
+      default: "PUBLIC",
+    },
+   
   },
   {
     timestamps: true,

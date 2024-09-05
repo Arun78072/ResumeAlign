@@ -20,7 +20,6 @@ export default function CreateEditBounty({ data, handleClose }) {
   });
 
   const SubmitBlog = async () => {
-    console.log(formData.amount);
     let hasError = false;
 
     if (formData.title.trim().length < 2) {
@@ -52,7 +51,7 @@ export default function CreateEditBounty({ data, handleClose }) {
     }
     try {
       setLoading(true);
-      const data = { ...formData };
+      const data = { ...formData ,amount :Number(formData.amount)  };
       if (activeScreen === "edit_bounty") {
         data.id = formData._id;
         delete data.createdAt;
@@ -104,7 +103,6 @@ export default function CreateEditBounty({ data, handleClose }) {
     }
   }, [data]);
 
-  // console.log('formData =======>',formData)
   return (
     <div>
       <Loader loading={loading} />

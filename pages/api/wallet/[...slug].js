@@ -8,48 +8,14 @@ export default async function handler(req, res) {
   await checkAuth(req, res);
   await connectMongoDB();
   const { slug } = req.query;
-  if (slug[0] === "activate_wallet") {
+  if (slug[0] === "pay_tip") {
     try {
       if (!req.user || !req.user.id) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-      const checkWallet = await Wallet.findOne({ user: req.user.id });
-      console.log("checkWallet", checkWallet);
-      if (checkWallet?._id) {
-        return res.status(401).json({ error: "Wallet Already Exist" });
-      }
-
-      const createWallet = await Wallet.create({
-        user: req.user.id,
-      });
-      if (createWallet._id) {
-        const updatedUser = await User.findOneAndUpdate(
-          { _id: req.user.id },
-          { wallet: createWallet._id },
-          { new: true }
-        );
-        console.log("updatedUser========>", updatedUser);
-      }
-
-      console.log("createWallet", createWallet);
-      res.status(200).json({
-        status: 200,
-        message: "Topics fetched successfully",
-        // data: posts,
-      });
-    } catch (error) {
-      console.log(error);
-      res.status(500).json({ error: "Something went wrong" });
-    }
-  } else if (slug[0] === "pay_tip") {
-    try {
-      if (!req.user || !req.user.id) {
-        return res.status(401).json({ error: "User not authenticated" });
-      }
-    
       // Destructure necessary fields from request body
       const { sparkId, amount, reciverUserId } = req.body;
-      console.log('amount   ====>',amount , reciverUserId)
+      console.log("amount   ====>", amount, reciverUserId);
       // Validate input
       if (!amount || !reciverUserId) {
         return res
@@ -125,11 +91,14 @@ export default async function handler(req, res) {
           .status(500)
           .json({ error: "Failed to update receiver's wallet" });
       }
-      const findPost  = await Post.find({_id:sparkId})
-      const updatePost = await Post.findByIdAndUpdate({_id:sparkId},{
-        $set:{tip:findPost[0].tip + amount }
-      })
-      console.log('updatePost ====>',updatePost)
+      const findPost = await Post.find({ _id: sparkId });
+      const updatePost = await Post.findByIdAndUpdate(
+        { _id: sparkId },
+        {
+          $set: { tip: findPost[0].tip + amount },
+        }
+      );
+      console.log("updatePost ====>", updatePost);
       // Respond with success message
       return res.status(200).json({
         message: "Amount transferred successfully",
@@ -141,6 +110,73 @@ export default async function handler(req, res) {
       res
         .status(500)
         .json({ error: "Something went wrong while fetching topics" });
+    }
+  } else if (slug[0] === "add_money") {
+    try {
+      const { amount } = req.body;
+
+      // Check if the user is authenticated
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+
+      // Validate amount to ensure it's a positive number greater than zero
+      if (typeof amount !== "number" || amount <= 0) {
+        return res
+          .status(400)
+          .json({
+            error: "Amount must be a positive number greater than zero",
+          });
+      }
+
+      // Find the wallet for the user
+      let wallet = await Wallet.findOne({ user: req.user.id });
+
+      if (wallet) {
+        // Update the existing wallet
+        wallet.amount += amount;
+        const updatedWallet = await wallet.save(); // Save the updated wallet
+
+        res.status(200).json({
+          status: 200,
+          message: "Successfully added amount to existing wallet",
+          data: updatedWallet,
+        });
+      } else {
+        // Create a new wallet if it doesn't exist
+        const newWallet = await Wallet.create({
+          user: req.user.id,
+          amount: amount,
+        });
+
+        if (!newWallet) {
+          return res.status(500).json({ error: "Error creating wallet" });
+        }
+
+        // Attach the new wallet to the user
+        const userUpdate = await User.findByIdAndUpdate(
+          req.user.id,
+          { wallet: newWallet._id },
+          { new: true }
+        );
+
+        if (!userUpdate) {
+          return res
+            .status(500)
+            .json({ error: "Error linking wallet to user" });
+        }
+
+        res.status(200).json({
+          status: 200,
+          message: "Successfully created wallet and added amount",
+          data: newWallet,
+        });
+      }
+    } catch (error) {
+      console.error("Error processing request:", error);
+      res
+        .status(500)
+        .json({ error: "An error occurred while processing the request" });
     }
   } else {
     res.status(405).json({ message: "Method Not Allowed" });

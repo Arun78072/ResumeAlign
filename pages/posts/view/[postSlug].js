@@ -8,11 +8,11 @@ import {
 } from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { baseUrl, nestReplies } from "@/utils";
+import { baseUrl, copyToClipboard, nestReplies } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
 import { AiOutlineLike } from "react-icons/ai";
-import { FaHeart } from "react-icons/fa";
+import { FaHeart, FaRegCopy } from "react-icons/fa";
 import { LuSendHorizonal } from "react-icons/lu";
 import { useSession } from "next-auth/react";
 import CommentBox from "@/components/CommentBox";
@@ -28,9 +28,9 @@ export default function ViewPost() {
   const [confirmationBox, setConfirmationBox] = useState(false);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [messageString, setMessageString] = useState("");
-  const [tipBox ,setTipBox] = useState(false)
+  const [tipBox, setTipBox] = useState(false);
   const router = useRouter();
-  const { postSlug  } = router.query;
+  const { postSlug } = router.query;
 
   const getSparkDetailsApi = async (url) => {
     setLoading(true);
@@ -188,39 +188,39 @@ export default function ViewPost() {
     }
   };
 
-  const addTipApi = async (e)=>{
-      e.preventDefault();
-      const amount = e.target.elements.tipAmount.value;
-      setLoading(true);
-      try {
-        const response = await axios.post(
-          `${baseUrl}/api/wallet/pay_tip`,
-          { amount, sparkId: postData._id , reciverUserId:postData.user._id },
-          { 
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        if (response.status == 200) {
-          // setBountyData({
-          //   ...bountyData,
-          //   sparks: [...bountyData.sparks, response.data.data],
-          // });
-          toast.success("Successfully submit spark");
-          setTipBox(false);
+  const addTipApi = async (e) => {
+    e.preventDefault();
+    const amount = e.target.elements.tipAmount.value;
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        `${baseUrl}/api/wallet/pay_tip`,
+        { amount, sparkId: postData._id, reciverUserId: postData.user._id },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
         }
-      } catch (e) {
-        if (e?.response?.data?.error) {
-          toast.error(e?.response?.data?.error);
-        } else {
-          toast.error("Something went wrong");
-        }
-        //   router.push("/");
-      } finally {
-        setLoading(false);
+      );
+      if (response.status == 200) {
+        // setBountyData({
+        //   ...bountyData,
+        //   sparks: [...bountyData.sparks, response.data.data],
+        // });
+        toast.success("Successfully submit spark");
+        setTipBox(false);
       }
-  }
+    } catch (e) {
+      if (e?.response?.data?.error) {
+        toast.error(e?.response?.data?.error);
+      } else {
+        toast.error("Something went wrong");
+      }
+      //   router.push("/");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Handle Delete Spark
 
@@ -254,8 +254,8 @@ export default function ViewPost() {
       getSparkDetailsApi(postSlug);
     }
   }, [postSlug]);
-  
-console.log('postData',postData)
+
+  console.log("postData", postData);
   return (
     <main>
       {/* Loader === */}
@@ -315,6 +315,16 @@ console.log('postData',postData)
                 className="rounded-full w-[60px] h-[60px]"
               />
               <h4 className="mr-auto">{postData?.user?.name}</h4>
+
+              <span className="flex items-center gap-2">
+                <button
+                  className="cursor-pointer"
+                  onClick={() => {copyToClipboard(postData._id)}}
+                >
+                  <FaRegCopy />
+                </button>
+                {postData?.likeCount}
+              </span>
               {session?.user?.id === postData?.user?._id && (
                 <>
                   <button
@@ -394,7 +404,12 @@ console.log('postData',postData)
 
                 {postData?.disLikeCount}
               </span>
-              <span className="flex items-center gap-2" onClick={()=>{setTipBox(true)}}>
+              <span
+                className="flex items-center gap-2"
+                onClick={() => {
+                  setTipBox(true);
+                }}
+              >
                 <AiOutlineDollarCircle /> {postData?.tip}
               </span>
             </div>

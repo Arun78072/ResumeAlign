@@ -8,6 +8,7 @@ import Tag from "@/models/tag";
 import LikeDislike from "@/models/likeDislike";
 import Vote from "@/models/vote";
 import Comment from "@/models/comment";
+import Bounty from "@/models/bounty";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -101,7 +102,9 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "all_spark") {
     try {
-      const posts = await Post.find({ deleted: false }).sort({likeCount:-1});
+      const posts = await Post.find({ deleted: false, status: "PUBLIC" }).sort({
+        likeCount: -1,
+      });
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",
@@ -579,7 +582,7 @@ export default async function handler(req, res) {
         return res.status(401).json({ error: "User not authenticated" });
       }
       const { amount, sparkId } = req.body;
-      console.log('==========amount========>',amount, sparkId,userId)
+      console.log("==========amount========>", amount, sparkId, userId);
       // const addReply = await Comment.create({
       //   postId,
       //   user: userId,
@@ -602,7 +605,25 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while updating the post" });
     }
-  }else {
+  } else if (slug[0] === "test") {
+    try {
+      await Bounty.findOneAndUpdate(
+        {},
+        {
+          status: "ACTIVE",
+        }
+      );
+      res.status(200).json({
+        status: 200,
+        message: "Successfully update vote",
+      });
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while updating the post" });
+    }
+  } else {
     res.status(405).json({ message: "Method Not Allowed" });
   }
   res.end(`Post: ${slug.join(", ")}`);
