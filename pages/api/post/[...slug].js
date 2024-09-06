@@ -9,6 +9,7 @@ import LikeDislike from "@/models/likeDislike";
 import Vote from "@/models/vote";
 import Comment from "@/models/comment";
 import Bounty from "@/models/bounty";
+import Wallet from "@/models/wallet";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -607,12 +608,22 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "test") {
     try {
-      await Bounty.findOneAndUpdate(
-        {},
-        {
-          status: "ACTIVE",
-        }
-      );
+      const findAllUser = await User.find({});
+      const usersWithoutWallet = findAllUser.filter(user => !user.wallet);
+
+    // Loop through each user who doesn't have a wallet
+    for (let user of usersWithoutWallet) {
+      // Create a new wallet for the user
+      const newWallet = await Wallet.create({
+        user: user._id,  // Linking the wallet to the user
+        amount: 0,       // Initialize wallet amount, modify as needed
+      });
+
+      // Attach the new wallet to the user
+      user.wallet = newWallet._id;
+      await user.save();
+    }
+
       res.status(200).json({
         status: 200,
         message: "Successfully update vote",

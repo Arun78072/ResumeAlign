@@ -2,6 +2,7 @@ import NextAuth from 'next-auth'
 import connectMongoDB from "@/lib/mongodb";
 import GoogleProvider from 'next-auth/providers/google'
 import User from '@/models/user'
+import Wallet from '@/models/wallet';
 
 export const authOptions = {
   providers: [
@@ -30,7 +31,15 @@ export const authOptions = {
             image: user.image,
           });
         }
-        console.log('existingUser ====>',existingUser)
+        // Also Create wallet 
+        const newWallet = await Wallet.create({
+          user: existingUser._id,  // Linking the wallet to the user
+          amount: 0,       // Initialize wallet amount, modify as needed
+        });
+  
+        existingUser.wallet = newWallet._id;
+        await existingUser.save();
+
         user.id = existingUser._id.toString();
       } catch (e) {
         console.log(e)
