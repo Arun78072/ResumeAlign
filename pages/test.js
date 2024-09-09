@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 import { signIn } from "next-auth/react";
 
-const signin = () => {
+const SignIn = () => {
   const [email, setEmail] = useState("");
 
   const handleEmailSignUp = (e) => {
@@ -69,4 +69,4 @@ const signin = () => {
   );
 };
 
-export default signin;
+export default SignIn;

@@ -1,3 +1,4 @@
+import Loader from "@/components/Loader";
 import MyBounty from "@/components/Profile/MyBounty";
 import MySpark from "@/components/Profile/MySpark";
 import Wallet from "@/components/Profile/Wallet";
