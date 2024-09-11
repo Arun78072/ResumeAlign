@@ -4,13 +4,14 @@ import { baseUrl } from "@/utils";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import Router, { useRouter } from "next/router";
+
 import { useSession } from "next-auth/react";
 import Loader from "@/components/Loader";
 import CreateEditSpark from "@/components/Form/CreateEditSpark";
+import { useRouter } from "next/router";
 
-export default function MySparks() {
-  const { status } = useSession();
+export default function AllSparks() {
+
   const [searchQuery, setSearchQuery] = useState(undefined);
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
@@ -18,18 +19,15 @@ export default function MySparks() {
   const [editFormData, setEditFormData] = useState({});
   const [searchError, setSearchError] = useState("");
   const { query } = useRouter();
+  const router = useRouter();
 
-  // If user is not Loged in
-  if (status === "unauthenticated") {
-    Router.push("/");
-  }
   useEffect(() => {
     getPosts();
   }, []);
 
   const getPosts = async () => {
     try {
-      const response = await axios.get(`${baseUrl}/api/post/my_sparks`, {
+      const response = await axios.get(`${baseUrl}/api/post/all_spark`, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -42,7 +40,7 @@ export default function MySparks() {
       }
     } catch (e) {
       if (e?.response?.data?.error == "User not authenticated") {
-        Router.push("/");
+        router.push("/");
       } else {
         toast.error("Something went wrong");
       }
@@ -110,7 +108,7 @@ export default function MySparks() {
       {activeScreen === "my_spark" ? (
         <section className="w-full mt-32 my-5">
           <div className="max-w-screen-lg mx-auto min-h-[60vh]">
-            <h1 className="font-semibold ml-6 text-3xl">My Sparks</h1>
+            <h1 className="font-semibold ml-6 text-3xl">All Sparks</h1>
             <div className="flex gap-3 items-center mt-5">
               <input
                 type="text"
@@ -126,7 +124,7 @@ export default function MySparks() {
               </button> */}
               <button
                 onClick={() => {
-                  Router.push("/posts/my-sparks?create-spark");
+                  router.push("/posts/sparks?create-spark");
                   setActiveScreen("add_spark");
                 }}
                 className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"

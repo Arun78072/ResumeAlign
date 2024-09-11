@@ -4,13 +4,11 @@ import { baseUrl } from "@/utils";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import Router, { useRouter } from "next/router";
-import { useSession } from "next-auth/react";
 import Loader from "@/components/Loader";
 import CreateEditBounty from "@/components/Form/CreateEditBounty";
+import { useRouter } from "next/router";
 
 export default function Bounties() {
-  const { status } = useSession();
   const [searchQuery, setSearchQuery] = useState(undefined);
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
@@ -18,11 +16,8 @@ export default function Bounties() {
   const [editFormData, setEditFormData] = useState({});
   const [searchError, setSearchError] = useState("");
   const { query } = useRouter();
+  const router = useRouter();
 
-  // If user is not Loged in
-  if (status === "unauthenticated") {
-    Router.push("/");
-  }
   useEffect(() => {
     getBountys();
   }, []);
@@ -42,7 +37,7 @@ export default function Bounties() {
       }
     } catch (e) {
       if (e?.response?.data?.error == "User not authenticated") {
-        Router.push("/");
+        router.push("/");
       } else {
         toast.error("Something went wrong");
       }
@@ -126,7 +121,7 @@ export default function Bounties() {
               </button> */}
               <button
                 onClick={() => {
-                  Router.push("/bounties?create-bounties");
+                  router.push("/bounties?create-bounties");
                   setActiveScreen("add_bounty");
                 }}
                 className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
@@ -159,7 +154,9 @@ export default function Bounties() {
                       <td className="text-left py-2 px-4">
                         {row?.sparks.length || 0}
                       </td>
-                      <td className="text-left py-2 px-4">{row?.amount || 0}</td>
+                      <td className="text-left py-2 px-4">
+                        {row?.amount || 0}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

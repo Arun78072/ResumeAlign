@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import Wallet from "./wallet"
+import Wallet from "./wallet";
 
 const userSchema = new Schema(
   {
@@ -14,15 +14,29 @@ const userSchema = new Schema(
     },
     image: {
       type: String,
+      default: "",
     },
-    wallet:{
+    referralCode: {
+      type: String,
+    },
+    password: {
+      type: String,
+    },
+
+    socialAccountType: {
+      type: String,
+      enum: ["CREDENTIAL", "GMAIL"],
+      default: "CREDENTIAL",
+    },
+
+    wallet: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Wallet",
-    }
+    },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);

@@ -5,10 +5,12 @@ import Loader from "../Loader";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/router";
 
 export default function MyBounty() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     getPosts();
   }, []);
@@ -28,7 +30,7 @@ export default function MyBounty() {
       }
     } catch (e) {
       if (e?.response?.data?.error == "User not authenticated") {
-        Router.push("/");
+        router.push("/");
       } else {
         toast.error("Something went wrong");
       }

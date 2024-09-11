@@ -140,7 +140,7 @@ export default function ViewBounty() {
       );
       if (response?.data?.bountyDelete) {
         toast.success("Successfully Delete Bounty");
-        Router.push("/bounties");
+        router.push("/bounties");
       } else {
         toast.error("Something went wrong");
       }
@@ -217,7 +217,7 @@ export default function ViewBounty() {
               <>
                 <button
                   onClick={() => {
-                    Router.push(`/bounties/edit/${bountyData._id}`);
+                    router.push(`/bounties/edit/${bountyData._id}`);
                   }}
                   className="text-xl"
                 >

@@ -14,11 +14,14 @@ export default async function handler(req, res) {
       const userDetail = await User.findOne({
         _id: req.user.id,
       }).populate("wallet");
-
+      const inviteCode = userDetail._id + userDetail.email;
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",
-        data: userDetail,
+        data: {
+          ...userDetail.toObject(),
+          inviteCode,
+        },
       });
     } catch (error) {
       console.error("Error fetching topics:", error);

@@ -95,11 +95,10 @@ export default async function handler(req, res) {
       const updatePost = await Post.findByIdAndUpdate(
         { _id: sparkId },
         {
-          $set: { tip: findPost[0].tip + amount },
+          $set: { tip: Number(findPost[0].tip) + Number(amount) },
         }
       );
       console.log("updatePost ====>", updatePost);
-      // Respond with success message
       return res.status(200).json({
         message: "Amount transferred successfully",
         senderWallet: updatedSenderWallet,

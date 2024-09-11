@@ -6,19 +6,20 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { baseUrl } from "@/utils";
 import { useSession } from "next-auth/react";
-import Router from "next/router";
+
 import { FaAngleDown } from "react-icons/fa";
 
 import { FaArrowDown } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { IoClose } from "react-icons/io5";
+import { useRouter } from "next/router";
 
 export default function Chat() {
   const { data: session, status } = useSession();
-
+  const router = useRouter();
   // If user is not Loged in
   if (status === "unauthenticated") {
-    Router.push("/");
+    router.push("/");
   }
   const messagesEndRef = useRef(null);
   const scrollContainerRef = useRef(null);

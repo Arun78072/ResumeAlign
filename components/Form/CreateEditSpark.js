@@ -5,12 +5,14 @@ import { IoClose } from "react-icons/io5";
 import { toast } from "react-toastify";
 import Loader from "../Loader";
 import dynamic from "next/dynamic";
-import Router from "next/router";
+import { useRouter } from "next/router";
+import { useSession } from "next-auth/react";
 
 /* Using dynamic import of Jodit component as it can't render in server side*/
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
 
 export default function CreateEditSpark({ data, handleClose }) {
+  const { status } = useSession();
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [searchTag, setSearchTag] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
@@ -30,9 +32,15 @@ export default function CreateEditSpark({ data, handleClose }) {
     description: "",
     image: "",
   });
-
+  const router = useRouter();
   const editor = useRef(null);
   const [content, setContent] = useState("");
+
+  // If user is not Loged in
+  if (status === "unauthenticated") {
+    toast.warn("You are not authorized");
+    router.push("/");
+  }
 
   const config = useMemo(
     () => ({
@@ -147,7 +155,7 @@ export default function CreateEditSpark({ data, handleClose }) {
             : "Successfully Created Spark";
         toast.success(message);
         if (activeScreen === "edit_spark") {
-          Router.push(`/my-sparks`);
+          router.push(`/all-sparks`);
         } else {
           handleClose(response.data.topic);
         }

@@ -11,10 +11,10 @@ export default function EditPost() {
   const [postData, setPostData] = useState({});
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
-
   const router = useRouter();
   const { postSlug } = router.query;
 
+  
   const getSparkDetailsApi = async (url) => {
     setLoading(true);
     try {

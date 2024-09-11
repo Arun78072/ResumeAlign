@@ -50,9 +50,7 @@ export default async function handler(req, res) {
       if (!posts._id) {
         res.status(404).json({ error: "Invalid Spark Id" });
       }
-
       const userData = await User.findOne({ _id: posts.userId });
-
       const findLikeCount = await LikeDislike.find({
         postId: sparkId,
       });
@@ -576,65 +574,7 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while updating the post" });
     }
-  } else if (slug[0] === "add_tip") {
-    try {
-      const userId = req.user.id;
-      if (!userId) {
-        return res.status(401).json({ error: "User not authenticated" });
-      }
-      const { amount, sparkId } = req.body;
-      console.log("==========amount========>", amount, sparkId, userId);
-      // const addReply = await Comment.create({
-      //   postId,
-      //   user: userId,
-      //   commentId,
-      //   comment: replyString,
-      // });
-      // if (!addReply) {
-      //   return res
-      //     .status(404)
-      //     .json({ error: "Comment not found or update failed" });
-      // }
-      res.status(200).json({
-        status: 200,
-        message: "Successfully update vote",
-        // data: addReply,
-      });
-    } catch (error) {
-      console.error("Error updating post:", error);
-      res
-        .status(500)
-        .json({ error: "Something went wrong while updating the post" });
-    }
-  } else if (slug[0] === "test") {
-    try {
-      const findAllUser = await User.find({});
-      const usersWithoutWallet = findAllUser.filter(user => !user.wallet);
-
-    // Loop through each user who doesn't have a wallet
-    for (let user of usersWithoutWallet) {
-      // Create a new wallet for the user
-      const newWallet = await Wallet.create({
-        user: user._id,  // Linking the wallet to the user
-        amount: 0,       // Initialize wallet amount, modify as needed
-      });
-
-      // Attach the new wallet to the user
-      user.wallet = newWallet._id;
-      await user.save();
-    }
-
-      res.status(200).json({
-        status: 200,
-        message: "Successfully update vote",
-      });
-    } catch (error) {
-      console.error("Error updating post:", error);
-      res
-        .status(500)
-        .json({ error: "Something went wrong while updating the post" });
-    }
-  } else {
+  }  else {
     res.status(405).json({ message: "Method Not Allowed" });
   }
   res.end(`Post: ${slug.join(", ")}`);

@@ -3,7 +3,7 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Loader from "../Loader";
-import Router from "next/router";
+import { useRouter } from "next/router";
 
 export default function CreateEditBounty({ data, handleClose }) {
   const [activeScreen, setActiveScreen] = useState("add_bounty");
@@ -18,7 +18,7 @@ export default function CreateEditBounty({ data, handleClose }) {
     description: "",
     amount: "",
   });
-
+  const router = useRouter();
   const SubmitBlog = async () => {
     let hasError = false;
 
@@ -51,7 +51,7 @@ export default function CreateEditBounty({ data, handleClose }) {
     }
     try {
       setLoading(true);
-      const data = { ...formData ,amount :Number(formData.amount)  };
+      const data = { ...formData, amount: Number(formData.amount) };
       if (activeScreen === "edit_bounty") {
         data.id = formData._id;
         delete data.createdAt;
@@ -80,7 +80,7 @@ export default function CreateEditBounty({ data, handleClose }) {
             : "Successfully Created Bounty";
         toast.success(message);
         if (activeScreen === "edit_bounty") {
-          Router.push(`/bounties`);
+          router.push(`/bounties`);
         } else {
           handleClose(response.data.bounty);
         }

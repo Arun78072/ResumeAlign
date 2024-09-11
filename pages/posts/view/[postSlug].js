@@ -203,10 +203,10 @@ export default function ViewPost() {
         }
       );
       if (response.status == 200) {
-        // setBountyData({
-        //   ...bountyData,
-        //   sparks: [...bountyData.sparks, response.data.data],
-        // });
+        setPostData({
+          ...postData,
+          tip: Number(postData.tip) + Number(amount),
+        });
         toast.success("Successfully submit spark");
         setTipBox(false);
       }
@@ -239,7 +239,7 @@ export default function ViewPost() {
       );
       if (response?.data?.postDelete) {
         toast.success("Successfully Delete Spark");
-        Router.push("/my-sparks?create-spark");
+        router.push("/all-sparks?create-spark");
       } else {
         toast.error("Something went wrong");
       }
@@ -255,7 +255,6 @@ export default function ViewPost() {
     }
   }, [postSlug]);
 
-  console.log("postData", postData);
   return (
     <main>
       {/* Loader === */}
@@ -319,17 +318,18 @@ export default function ViewPost() {
               <span className="flex items-center gap-2">
                 <button
                   className="cursor-pointer"
-                  onClick={() => {copyToClipboard(postData._id)}}
+                  onClick={() => {
+                    copyToClipboard(postData._id);
+                  }}
                 >
                   <FaRegCopy />
                 </button>
-                {postData?.likeCount}
               </span>
               {session?.user?.id === postData?.user?._id && (
                 <>
                   <button
                     onClick={() => {
-                      Router.push(`/posts/edit/${postData._id}`);
+                      router.push(`/posts/edit/${postData._id}`);
                     }}
                     className="text-xl"
                   >
@@ -407,7 +407,9 @@ export default function ViewPost() {
               <span
                 className="flex items-center gap-2"
                 onClick={() => {
-                  setTipBox(true);
+                  session?.user?.id === postData?.user?._id
+                    ? ""
+                    : setTipBox(true);
                 }}
               >
                 <AiOutlineDollarCircle /> {postData?.tip}

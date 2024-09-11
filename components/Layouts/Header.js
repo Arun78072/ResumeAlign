@@ -3,12 +3,15 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { IoClose } from "react-icons/io5";
 import Link from "next/link";
 import Loader from "../Loader";
+import { useRouter } from "next/router";
 
 export default function Header() {
   const [menuBox, setMenuBox] = useState(false);
   const [loading, setLoading] = useState(false);
   const [profileBox, setProfileBox] = useState(false);
   const { data: session } = useSession();
+  const router = useRouter();
+  console.log("session =======>", session);
   return (
     <>
       <Loader loading={loading} />
@@ -60,71 +63,40 @@ export default function Header() {
             </div>
             {/* Links */}
             <div className="flex flex-col gap-1">
+              <Link
+                className="p-8 border-b"
+                href="/chat"
+                onClick={() => setMenuBox(false)}
+              >
+                Chat
+              </Link>
+              <Link
+                className="p-8 border-b"
+                href="/posts/sparks"
+                onClick={() => setMenuBox(false)}
+              >
+                Sparks
+              </Link>
+
               {session ? (
                 <>
-                  <Link
-                    className="p-8 border-b"
-                    href="/chat"
-                    onClick={() => setMenuBox(false)}
-                  >
-                    Chat
-                  </Link>
-                  <Link
-                    className="p-8 border-b"
-                    href="/posts/my-sparks"
-                    onClick={() => setMenuBox(false)}
-                  >
-                    Sparks
-                  </Link>
                   <Link
                     className="hover:text-gray-600 duration-200"
                     href="/bounties"
                   >
                     Bounties
                   </Link>
-                  <Link
-                    className="p-8 border-b"
-                    href="/"
-                    onClick={() => setMenuBox(false)}
-                  >
-                    About
-                  </Link>
                 </>
               ) : (
-                <>
-                  <Link
-                    className="p-8 border-b"
-                    href="/"
-                    onClick={() => setMenuBox(false)}
-                  >
-                    Categories
-                  </Link>
-                  <Link
-                    className="p-8 border-b"
-                    href="/"
-                    onClick={() => setMenuBox(false)}
-                  >
-                    Membership
-                  </Link>
-                  <Link
-                    className="p-8 border-b"
-                    href="/"
-                    onClick={() => setMenuBox(false)}
-                  >
-                    Resources
-                  </Link>
-                </>
+                ""
               )}
             </div>
-            {/* Subscribe button */}
             <div className="p-8">
-              <button className="text-lg font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5">
-                Subscribe
-              </button>
               <button
                 onClick={() => {
-                  setLoading(true);
-                  signIn("google");
+                  // setLoading(true);
+                  // signIn("google");
+                  router.push("/login");
                 }}
                 className="text-lg font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5"
               >
@@ -168,45 +140,32 @@ export default function Header() {
           </Link>
           {/* Links */}
           <div className="flex-1 flex justify-center items-center gap-2.5 hidden text-base lg:flex">
+            <Link className="hover:text-gray-600 duration-200" href="/chat">
+              Chat
+            </Link>
+            <Link
+              className="hover:text-gray-600 duration-200"
+              href="/posts/sparks"
+            >
+              Sparks
+            </Link>
+            <Link className="hover:text-gray-600 duration-200" href="/bounties">
+              Bounties
+            </Link>
+
             {session ? (
               <>
-                <Link className="hover:text-gray-600 duration-200" href="/chat">
-                  Chat
-                </Link>
                 <Link
                   className="hover:text-gray-600 duration-200"
-                  href="/posts/my-sparks"
+                  href="/profile"
                 >
-                  Sparks
-                </Link>
-                <Link
-                  className="hover:text-gray-600 duration-200"
-                  href="/bounties"
-                >
-                  Bounties
-                </Link>
-                <Link className="hover:text-gray-600 duration-200" href="/">
-                  About
-                </Link>
-                <Link className="hover:text-gray-600 duration-200" href="/profile">
                   Profile
                 </Link>
               </>
             ) : (
-              <>
-                <Link className="hover:text-gray-600 duration-200" href="/">
-                  Categories
-                </Link>
-                <Link className="hover:text-gray-600 duration-200" href="/">
-                  Membership
-                </Link>
-                <Link className="hover:text-gray-600 duration-200" href="/">
-                  Resources
-                </Link>
-              </>
+              <></>
             )}
           </div>
-          {/* Subscribe button */}
 
           {session ? (
             <div className="relative ml-auto mr-3">
@@ -215,10 +174,16 @@ export default function Header() {
                   setProfileBox(true);
                 }}
               >
-                <img
-                  src={session.user.image}
-                  className="w-[50px] rounded-full"
-                />
+                {session.user.image ? (
+                  <img
+                    src={session.user.image}
+                    className="w-[50px] rounded-full"
+                  />
+                ) : (
+                  <span className="w-[50px] h-[50px] rounded-full flex items-center justify-center bg-gray-200">
+                    {session.user.name.charAt(0)}
+                  </span>
+                )}
               </button>
               {profileBox ? (
                 <>
@@ -231,10 +196,17 @@ export default function Header() {
                     >
                       <IoClose />
                     </button>
-                    <img
-                      src={session.user.image}
-                      className="w-[100px] rounded-full m-auto"
-                    />
+                    {session?.user?.image ? (
+                      <img
+                        src={session.user.image}
+                        className="w-[100px] rounded-full m-auto"
+                      />
+                    ) : (
+                      <span className="w-[100px] h-[100px] text-3xl m-auto rounded-full flex items-center justify-center bg-gray-200">
+                        {session?.user?.name.charAt(0)}
+                      </span>
+                    )}
+
                     <p className="text-center my-3"> {session.user.name} </p>
                     <button
                       onClick={() => signOut({ callbackUrl: "/" })}
@@ -254,13 +226,11 @@ export default function Header() {
             </div>
           ) : (
             <>
-              <button className="text-base font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5 hidden lg:flex hover:bg-gray-800">
-                Subscribe
-              </button>
               <button
                 onClick={() => {
-                  setLoading(true);
-                  signIn("google");
+                  // setLoading(true);
+                  // signIn("google");
+                  router.push("/login");
                 }}
                 className="text-base font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5 hidden lg:flex hover:bg-gray-800"
               >

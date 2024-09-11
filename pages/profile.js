@@ -2,10 +2,12 @@ import Loader from "@/components/Loader";
 import MyBounty from "@/components/Profile/MyBounty";
 import MySpark from "@/components/Profile/MySpark";
 import Wallet from "@/components/Profile/Wallet";
-import { baseUrl } from "@/utils";
+import { baseUrl, copyToClipboard } from "@/utils";
 import axios from "axios";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { FaRegCopy } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 export default function Profile() {
@@ -14,11 +16,11 @@ export default function Profile() {
   const [userData, setUserData] = useState({});
   const [activeTab, setActiveTab] = useState("bounties");
   // If user is not Loged in
+  const router = useRouter();
   if (status === "unauthenticated") {
-    Router.push("/");
+    router.push("/");
   }
   const getUserData = async () => {
-   
     // setLoading(true);
     try {
       const response = await axios.get(`${baseUrl}/api/profile/user_detail`, {
@@ -27,7 +29,7 @@ export default function Profile() {
         },
       });
       if (response.status == 200) {
-        setUserData(response.data.data)
+        setUserData(response.data.data);
       }
     } catch (e) {
       toast.error("Something went wrong");
@@ -43,8 +45,6 @@ export default function Profile() {
     }
   }, [session]);
 
-
-  
   return (
     <main className="relative max-w-screen-lg mx-auto mt-8 p-3">
       {loading ? (
@@ -53,9 +53,28 @@ export default function Profile() {
         <>
           <div className="w-full mt-32 my-5 px-3"></div>
           <div>
-            <img src={session?.user?.image} className="rounded-xl" />
+            {session?.user?.image ? (
+              <img src={session.user.image} className="w-[100px] rounded-xl" />
+            ) : (
+              <span className="w-[100px] h-[100px] text-3xl  rounded-xl flex items-center justify-center bg-gray-200">
+                {session?.user?.name.charAt(0)}
+              </span>
+            )}
+
             <h2 className="mt-5"> Name : {session?.user.name}</h2>
             <h2 className="mt-1"> Email : {session?.user.email}</h2>
+            <h2 className="mt-1 flex items-center gap-1">
+              Referral Code :
+              <button
+                className="cursor-pointer flex items-center"
+                onClick={() => {
+                  copyToClipboard(userData.inviteCode);
+                }}
+              >
+                {" "}
+                {userData.inviteCode} <FaRegCopy />{" "}
+              </button>
+            </h2>
           </div>
 
           <div className="flex items-center gap-2 mt-3">
@@ -103,7 +122,7 @@ export default function Profile() {
             ) : activeTab == "sparks" ? (
               <MySpark />
             ) : activeTab == "wallet" ? (
-              <Wallet data={userData}/>
+              <Wallet data={userData} />
             ) : (
               ""
             )}
