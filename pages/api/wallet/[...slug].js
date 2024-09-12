@@ -121,11 +121,9 @@ export default async function handler(req, res) {
 
       // Validate amount to ensure it's a positive number greater than zero
       if (typeof amount !== "number" || amount <= 0) {
-        return res
-          .status(400)
-          .json({
-            error: "Amount must be a positive number greater than zero",
-          });
+        return res.status(400).json({
+          error: "Amount must be a positive number greater than zero",
+        });
       }
 
       // Find the wallet for the user
@@ -133,7 +131,7 @@ export default async function handler(req, res) {
 
       if (wallet) {
         // Update the existing wallet
-        wallet.amount += amount;
+        wallet.amount = Number(wallet.amount) + Number(amount);
         const updatedWallet = await wallet.save(); // Save the updated wallet
 
         res.status(200).json({

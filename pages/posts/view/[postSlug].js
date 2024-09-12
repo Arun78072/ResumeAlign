@@ -239,7 +239,7 @@ export default function ViewPost() {
       );
       if (response?.data?.postDelete) {
         toast.success("Successfully Delete Spark");
-        router.push("/all-sparks?create-spark");
+        router.back();
       } else {
         toast.error("Something went wrong");
       }

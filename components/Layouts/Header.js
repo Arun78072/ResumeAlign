@@ -80,10 +80,7 @@ export default function Header() {
 
               {session ? (
                 <>
-                  <Link
-                    className="hover:text-gray-600 duration-200"
-                    href="/bounties"
-                  >
+                  <Link className="p-8 border-b" href="/bounties">
                     Bounties
                   </Link>
                 </>
@@ -151,6 +148,9 @@ export default function Header() {
             </Link>
             <Link className="hover:text-gray-600 duration-200" href="/bounties">
               Bounties
+            </Link>
+            <Link className="hover:text-gray-600 duration-200" href="/about">
+              About
             </Link>
 
             {session ? (

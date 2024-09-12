@@ -201,17 +201,25 @@ export default function ViewBounty() {
       </DialogBox>
 
       <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
-        <div>
-          <h1 className="font-medium lg:text-6xl text-4xl">
-            {bountyData?.title}
-          </h1>
-        </div>
+        <span className="block text-[20px] bg-gray-400 w-fit ml-auto rounded-md px-2.5 py-1.5 text-black">
+          Status : {bountyData.status == "ACTIVE" ? "Open" : "Close"}
+        </span>
+        <h1 className="font-medium lg:text-6xl text-4xl">
+          {bountyData?.title}
+        </h1>
         <div>
           <div className="flex items-center justify-end gap-2 mb-3">
-            <img
-              src={bountyData?.user?.image}
-              className="rounded-full w-[60px] h-[60px]"
-            />
+            {bountyData?.user?.image ? (
+              <img
+                src={bountyData?.user?.image}
+                className="rounded-full w-[60px] h-[60px]"
+              />
+            ) : (
+              <span className="rounded-full w-[60px] h-[60px] flex items-center justify-center bg-gray-200">
+                {bountyData?.user?.name.charAt(0)}
+              </span>
+            )}
+
             <h4 className="mr-auto">{bountyData?.user?.name}</h4>
             {session?.user?.id === bountyData?.user?._id && (
               <>
@@ -239,7 +247,6 @@ export default function ViewBounty() {
               <AiOutlineDollarCircle /> {bountyData?.amount}
             </span>
           </div>
-
           <div className="removed_default_css"> {bountyData?.description}</div>
         </div>
 

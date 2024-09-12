@@ -50,11 +50,14 @@ export default function MyBounty() {
                   key={index}
                 >
                   <Link href={`/bounties/view/${item?._id}`}>
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl">{item?.title}</h3>
-                      <h3>Total Sparks : {item?.sparks.length}</h3>
-                    </div>
+                    <h3 className="text-xl">{item?.title}</h3>
                     <p>{item?.description}</p>
+                    <div className="flex gap-2 mt-2">
+                      <h3>Total Sparks : {item?.sparks.length}</h3>{" "}
+                      <span className="">
+                        Status : {item.status == "ACTIVE" ? "Open" : "Close"}
+                      </span>
+                    </div>
                   </Link>
                 </div>
               );

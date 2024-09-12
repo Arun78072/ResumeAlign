@@ -131,27 +131,27 @@ export default async function handler(req, res) {
         .status(201)
         .json({ message: "Topic Created", topic: newTopic, status: 201 });
 
-      const access_codes = tags.map((tag) => tag.code);
-      const processSpark = await axios.post(`${backendUrl}/text/process_text`, {
-        user_id: userId,
-        post_id: newTopic._id.toString(),
-        text: {
-          Title: title,
-          Category: category || "",
-          Image_URL: image,
-          Description: description.replace(/<[^>]*>/g, " "),
-        },
-        access_codes,
-      });
-      console.log("processSpark ====> ", processSpark.status);
-      if (processSpark.status === 200) {
-        await Post.findOneAndUpdate(
-          { _id: newTopic._id.toString() },
-          {
-            isProcessed: true,
-          }
-        );
-      }
+      // const access_codes = tags.map((tag) => tag.code);
+      // const processSpark = await axios.post(`${backendUrl}/text/process_text`, {
+      //   user_id: userId,
+      //   post_id: newTopic._id.toString(),
+      //   text: {
+      //     Title: title,
+      //     Category: category || "",
+      //     Image_URL: image,
+      //     Description: description.replace(/<[^>]*>/g, " "),
+      //   },
+      //   access_codes,
+      // });
+      // console.log("processSpark ====> ", processSpark.status);
+      // if (processSpark.status === 200) {
+      //   await Post.findOneAndUpdate(
+      //     { _id: newTopic._id.toString() },
+      //     {
+      //       isProcessed: true,
+      //     }
+      //   );
+      // }
     } catch (error) {
       // Handle errors
       console.error("Error creating topic:", error);
@@ -202,9 +202,7 @@ export default async function handler(req, res) {
   } else if (slug[0] === "search_spark") {
     try {
       const { search_query } = req.body;
-      const userId = req.user.id;
       let query = {
-        userId,
         deleted: false,
       };
 
