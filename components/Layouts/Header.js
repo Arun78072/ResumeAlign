@@ -141,13 +141,14 @@ export default function Header() {
               Chat
             </Link>
             <Link
-              className="hover:text-gray-600 duration-200"
-              href="/posts/sparks"
-            >
+              className="hover:text-gray-600 duration-200" href="/posts/sparks" >
               Sparks
             </Link>
             <Link className="hover:text-gray-600 duration-200" href="/bounties">
               Bounties
+            </Link>
+            <Link className="hover:text-gray-600 duration-200" href="/ask">
+              Ask
             </Link>
             <Link className="hover:text-gray-600 duration-200" href="/about">
               About
