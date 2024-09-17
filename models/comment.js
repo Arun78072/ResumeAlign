@@ -39,6 +39,10 @@ const commentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    type: {
+      type: String,
+      enum: ["POST", "BOUNTY", "ASK"],  
+    },
   },
   {
     timestamps: true,

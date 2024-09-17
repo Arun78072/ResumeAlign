@@ -144,7 +144,7 @@ export default function Ask() {
                     <tr key={ix} className="border-b">
                       <td className="text-left py-2 px-4">
                         <Link href={`/ask/view/${row?._id}`}>
-                          {row.title}
+                          {row?.title}
                         </Link>
                       </td>
                     </tr>

@@ -572,7 +572,7 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while updating the post" });
     }
-  }  else {
+  } else {
     res.status(405).json({ message: "Method Not Allowed" });
   }
   res.end(`Post: ${slug.join(", ")}`);

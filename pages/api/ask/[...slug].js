@@ -5,6 +5,7 @@ import User from "@/models/user";
 import Bounty from "@/models/bounty";
 import Wallet from "@/models/wallet";
 import Ask from "@/models/ask";
+import Comment from "@/models/comment";
 
 export default async function handler(req, res) {
   await checkAuth(req, res);
@@ -39,18 +40,24 @@ export default async function handler(req, res) {
       const question = await Ask.findOne({
         _id: questionId,
         isDelete: false,
-      });
+      }).populate("user");
+
+      if (question && question.bounty) {
+        await question.populate("bounty");
+      }
 
       if (!question._id) {
         res.status(404).json({ error: "Invalid Question Id" });
       }
-      const userData = await User.findOne({ _id: question.user });
+      const findComments = await Comment.find({ postId: questionId }).populate(
+        "user"
+      );
       res.status(200).json({
         status: 200,
         message: "Question fetched successfully",
         data: {
           question,
-          user: userData,
+          answer: findComments,
         },
       });
     } catch (error) {
@@ -180,27 +187,26 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while update the bounty" });
     }
-  } else if (slug[0] === "delete_bounty") {
+  } else if (slug[0] === "delete_question") {
     try {
-      const { bounty_id } = req.body;
+      const { question_id } = req.body;
       const user = req.user.id;
-      const updatedBounty = await Bounty.findOneAndUpdate(
-        { _id: bounty_id, user },
+      const updatedQuestion = await Ask.findOneAndUpdate(
+        { _id: question_id, user },
         { $set: { isDelete: true } }
       );
-      console.log("updatedBounty ======>", updatedBounty, bounty_id, user);
-      if (!updatedBounty) {
-        return res.status(404).json({ error: "Bounty not found" });
+      if (!updatedQuestion) {
+        return res.status(404).json({ error: "Question not found" });
       }
       res.status(200).json({
-        message: "Bounty deleted successfully",
-        bountyDelete: true,
+        message: "Question deleted successfully",
+        questionDelete: true,
       });
     } catch (error) {
-      console.error("Error deleting post:", error);
+      console.error("Error deleting question:", error);
       res
         .status(500)
-        .json({ error: "Something went wrong while deleting the Bounty" });
+        .json({ error: "Something went wrong while deleting the Question" });
     }
   } else if (slug[0] === "search_bounty") {
     try {
@@ -229,110 +235,35 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while creating the topic" });
     }
-  } else if (slug[0] === "accept_spark") {
+  } else if (slug[0] === "add_comment") {
     try {
-      const { sparkId, bountyId } = req.body;
-
-      const findBounty = await Bounty.findOne({ _id: bountyId });
-      if (!findBounty._id) {
-        return res.status(404).json({ error: "Bounty Not Found" });
+      const userId = req.user.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
       }
-      if (findBounty.status != "ACTIVE") {
-        return res.status(404).json({ error: "This Bounty is not Active" });
-      }
-
-      const findValidSpark = findBounty.sparks.filter(
-        (item) => String(item.spark) == sparkId
-      );
-
-      const findSpark = await Post.findOne({ _id: sparkId });
-
-      if (findValidSpark.length < 1) {
-        return res.status(404).json({ error: "Invalid Spark Id" });
-      }
-      const amount = findBounty.amount;
-      const senderWallets = await Wallet.find({ user: req.user.id });
-      if (!senderWallets || senderWallets.length === 0) {
-        return res
-          .status(401)
-          .json({ error: "Sender's wallet does not exist" });
-      }
-      if (senderWallets[0].balanceOnHold < amount) {
-        return res
-          .status(401)
-          .json({ error: "Insufficient amount in your wallet" });
-      }
-      // Deduct amount from the sender's wallet
-      const updatedSenderWallet = await Wallet.findOneAndUpdate(
-        { _id: senderWallets[0]._id },
-        { $set: { balanceOnHold: senderWallets[0].balanceOnHold - amount } },
-        { new: true }
-      );
-      if (!updatedSenderWallet) {
-        return res
-          .status(500)
-          .json({ error: "Failed to update sender's wallet" });
-      }
-
-      // Find the receiver's wallet
-      const receiverWallet = await Wallet.findOne({
-        user: findSpark.userId,
+      const { postId, comment } = req.body;
+      const addComment = await Comment.create({
+        postId,
+        user: userId,
+        comment,
+        type: "ASK",
       });
-      // Check if receiver's wallet exists
-      if (!receiverWallet) {
-        return res
-          .status(404)
-          .json({ error: "Receiver's wallet does not exist" });
-      }
-
-      // Add amount to the receiver's wallet
-      const updatedReceiverWallet = await Wallet.findOneAndUpdate(
-        { _id: receiverWallet._id },
-        { $set: { amount: receiverWallet.amount + amount } },
-        { new: true }
-      );
-
-      if (!updatedReceiverWallet) {
-        return res
-          .status(500)
-          .json({ error: "Failed to update receiver's wallet" });
-      }
-
-      const updateSpark = await Post.findOneAndUpdate(
-        { _id: findValidSpark[0].spark },
+      await Ask.findOneAndUpdate(
+        { _id: postId, isDelete: false },
         {
-          $set: { userId: findBounty.user },
-        },
-        { new: true }
-      );
-
-      if (!updateSpark) {
-        return res
-          .status(404)
-          .json({ error: "Something went wrong while transfer spark" });
-      }
-
-      const updateBounty = await Bounty.findOneAndUpdate(
-        { _id: bountyId },
-        {
-          $set: { status: "INACTIVE" },
-        },
-        {
-          new: true,
+          $inc: { answerCount: 1 },
         }
       );
-
-      console.log("updateBounty =======> ", updateBounty);
-
-      return res.status(200).json({
-        message: "Spark submitted successfully.",
+      res.status(200).json({
         status: 200,
+        message: "Successfully Add Answer",
+        data: addComment,
       });
     } catch (error) {
-      console.error("Error creating Bounty:", error);
-      return res
+      console.error("Error updating post:", error);
+      res
         .status(500)
-        .json({ error: "Something went wrong while creating the Bounty" });
+        .json({ error: "Something went wrong while updating the post" });
     }
   } else {
     res.status(405).json({ message: "Method Not Allowed" });

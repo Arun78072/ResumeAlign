@@ -8,7 +8,7 @@ import {
 } from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { baseUrl, copyToClipboard, nestReplies } from "@/utils";
+import { baseUrl, copyToClipboard, formatTimeAgo, nestReplies } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
 import { AiOutlineLike } from "react-icons/ai";
@@ -19,6 +19,7 @@ import CommentBox from "@/components/CommentBox";
 import { RiDeleteBinFill } from "react-icons/ri";
 import ConfirmationBox from "@/components/ConfirmationBox";
 import DialogBox from "@/components/DialogBox";
+import Link from "next/link";
 
 export default function ViewPost() {
   const [postData, setPostData] = useState({});
@@ -45,7 +46,8 @@ export default function ViewPost() {
       );
       if (response.status == 200) {
         const data = response.data;
-        setPostData({ ...data.data.question, user: data.data.user });
+        setPostData({ ...data.data.question });
+        setComments(data.data.answer);
       } else {
         toast.error("Something went wrong");
       }
@@ -162,7 +164,7 @@ export default function ViewPost() {
         comment: messageString,
       };
       const response = await axios.post(
-        `${baseUrl}/api/post/add_comment`,
+        `${baseUrl}/api/ask/add_comment`,
         { ...data },
         { headers: { "Content-Type": "application/json" } }
       );
@@ -225,9 +227,9 @@ export default function ViewPost() {
   const handleDelete = async () => {
     try {
       const response = await axios.post(
-        `${baseUrl}/api/post/delete_spark`,
+        `${baseUrl}/api/ask/delete_question`,
         {
-          spark_id: postData._id,
+          question_id: postData._id,
         },
         {
           headers: {
@@ -235,8 +237,8 @@ export default function ViewPost() {
           },
         }
       );
-      if (response?.data?.postDelete) {
-        toast.success("Successfully Delete Spark");
+      if (response?.data?.questionDelete) {
+        toast.success("Successfully Delete Question");
         router.back();
       } else {
         toast.error("Something went wrong");
@@ -253,6 +255,7 @@ export default function ViewPost() {
     }
   }, [askSlug]);
 
+  console.log("postData", postData);
   return (
     <main>
       {/* Loader === */}
@@ -260,7 +263,7 @@ export default function ViewPost() {
       {/* Confirmation box for delete spark */}
       <ConfirmationBox
         open={confirmationBox}
-        title={"Are you sure to delete this Spark"}
+        title={"Are you sure to delete this Question"}
         handleClick={() => {
           handleDelete();
         }}
@@ -299,162 +302,87 @@ export default function ViewPost() {
 
       <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
         <div>
-          <h1 className="font-medium lg:text-6xl text-4xl">
-            {postData?.title}
-          </h1>
-        </div>
+          <div className="flex items-center justify-end gap-2 mb-3">
+            <img
+              src={postData?.user?.image}
+              className="rounded-full w-[40px] h-[40px]"
+            />
+            <h4 className="mr-auto">{postData?.user?.name}</h4>
 
-        <div className="flex gap-4 mt-7 flex-col-reverse lg:flex-row">
-          <div style={{ flex: 2 }}>
-            <div className="flex items-center justify-end gap-2 mb-3">
-              <img
-                src={postData?.user?.image}
-                className="rounded-full w-[60px] h-[60px]"
+            {session?.user?.id === postData?.user?._id && (
+              <>
+                <button
+                  className="text-red-500 text-xl"
+                  onClick={() => {
+                    setConfirmationBox(true);
+                  }}
+                >
+                  <RiDeleteBinFill />
+                </button>
+              </>
+            )}
+          </div>
+
+          <div>
+            <h1 className="font-medium lg:text-2xl text-4xl">
+              Q: {postData?.title}
+            </h1>
+          </div>
+
+          <div className="mt-4">
+            <h2>Attached Bounty Detail</h2>
+            <Link href={`bounties/view/${postData.bounty?._id}`} className="text-xl">
+              {" "}
+              {postData.bounty?.title}
+            </Link>
+          </div>
+
+          {/* ==============   Comment Section start  ==================== */}
+          <div className="mt-24">
+            <h1 className="my-4">Add Your Answer</h1>
+            <div className="border flex items-center gap-2 rounded-lg pr-2">
+              <input
+                type="text"
+                className="p-2 grow rounded-xl"
+                value={messageString}
+                placeholder="Add Your Answer ... "
+                onChange={(e) => setMessageString(e.target.value)}
+                onKeyDown={(e) => e.key == "Enter" && addCommentApi()}
               />
-              <h4 className="mr-auto">{postData?.user?.name}</h4>
 
-              <span className="flex items-center gap-2">
-                <button
-                  className="cursor-pointer"
-                  onClick={() => {
-                    copyToClipboard(postData._id);
-                  }}
-                >
-                  <FaRegCopy />
-                </button>
-              </span>
-
-              {session?.user?.id === postData?.user?._id && (
-                <>
-                  <button
-                    onClick={() => {
-                      router.push(`/posts/edit/${postData._id}`);
-                    }}
-                    className="text-xl"
-                  >
-                    <BiSolidEdit />
-                  </button>
-
-                  <button
-                    className="text-red-500 text-xl"
-                    onClick={() => {
-                      setConfirmationBox(true);
-                    }}
-                  >
-                    <RiDeleteBinFill />
-                  </button>
-                </>
-              )}
-
-              <span className="flex items-center gap-2">
-                <button
-                  disabled={buttonDisabled}
-                  className={
-                    postData.isLiked
-                      ? "cursor-pointer text-blue-900"
-                      : "cursor-pointer"
-                  }
-                  onClick={() => {
-                    postData.isLiked
-                      ? handleAction("delete_actions", "Like", postData._id)
-                      : postData.isDisliked
-                      ? handleAction("update_actions", "Like", postData._id)
-                      : handleAction("add_actions", "Like", postData._id);
-                  }}
-                >
-                  {postData.isLiked ? <AiFillLike /> : <AiOutlineLike />}
-                </button>
-                {postData?.likeCount}
-              </span>
-              <span className="flex items-center gap-2">
-                <button
-                  disabled={buttonDisabled}
-                  className={
-                    postData.isDisliked
-                      ? "cursor-pointer text-red-500"
-                      : "cursor-pointer"
-                  }
-                  onClick={() => {
-                    postData.isDisliked
-                      ? handleAction("delete_actions", "Dislike", postData._id)
-                      : postData.isLiked
-                      ? handleAction("update_actions", "Dislike", postData._id)
-                      : handleAction("add_actions", "Dislike", postData._id);
-                  }}
-                >
-                  {postData.isDisliked ? (
-                    <AiFillDislike />
-                  ) : (
-                    <AiOutlineDislike />
-                  )}
-                </button>
-
-                {postData?.disLikeCount}
-              </span>
-              <span
-                className="flex items-center gap-2"
+              <button
+                className="text-xl text-[#828282]"
                 onClick={() => {
-                  session?.user?.id === postData?.user?._id
-                    ? ""
-                    : setTipBox(true);
+                  addCommentApi();
                 }}
               >
-                <AiOutlineDollarCircle /> {postData?.tip}
-              </span>
+                <LuSendHorizonal />
+              </button>
             </div>
 
-            <h2>Attached Bounty </h2>
-
-            {/* ==============   Comment Section start  ==================== */}
-            <div>
-              <div>
-                <div>
-                  <h1 className="my-4">Add Your Answer</h1>
-                  <div className="border flex items-center gap-2 rounded-lg pr-2">
-                    <input
-                      type="text"
-                      className="p-2 grow rounded-xl"
-                      value={messageString}
-                      placeholder="Add Your Answer ... "
-                      onChange={(e) => setMessageString(e.target.value)}
-                      onKeyDown={(e) => e.key == "Enter" && addCommentApi()}
-                    />
-
-                    <button
-                      className="text-xl text-[#828282]"
-                      onClick={() => {
-                        addCommentApi();
-                      }}
-                    >
-                      <LuSendHorizonal />
-                    </button>
-                  </div>
-
-                  {comments?.map((item, index) => (
-                    <div key={index}>
-                      <CommentBox
-                        commentData={item}
-                        deleteRecord={(id) => {
-                          setComments(
-                            comments.filter((comment) => comment._id !== id)
-                          );
-                        }}
+            <div className="mt-10">
+              <h2>Answer</h2>
+              {comments?.map((item, index) => (
+                <div key={index} className="border rounded-lg p-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 my-1">
+                      <img
+                        src={item?.user?.image}
+                        className="rounded-full w-[40px] h-[40px]"
                       />
+                      <h4 className="mr-auto font-bold">{item?.user?.name}</h4>
                     </div>
-                  ))}
+                    <span className="text-sm font-semibold">
+                      {formatTimeAgo(item.updatedAt)}
+                    </span>
+                  </div>
+                  <p>{item?.comment}</p>
                 </div>
-              </div>
+              ))}
             </div>
+          </div>
 
-            {/* ==============   Comment Section end  ==================== */}
-          </div>
-          <div style={{ flex: 1 }}>
-            <img
-              src={postData?.image}
-              // src={"assets/c466ff18e9adf7e9fa4f4dfd062dcb6b.png"}
-              className="rounded-lg h-full object-cover max-h-[500px] border"
-            />
-          </div>
+          {/* ==============   Comment Section end  ==================== */}
         </div>
       </section>
     </main>

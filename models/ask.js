@@ -2,18 +2,6 @@ import mongoose from "mongoose";
 import Bounty from "./bounty";
 import User from "./user";
 
-const replySchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-  },
-  message: {
-    type: String,
-    required: true,
-  },
-});
-
 const askSchema = new mongoose.Schema(
   {
     title: {
@@ -30,7 +18,7 @@ const askSchema = new mongoose.Schema(
       ref: "Bounty",
     },
     isDelete: { type: Boolean, default: false },
-    reply: [replySchema],
+    answerCount: { type: Number, default: 0 },
     status: {
       type: String,
       enum: ["ACTIVE", "ONHOLD", "INACTIVE"],

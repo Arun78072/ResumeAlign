@@ -15,7 +15,6 @@ export const authOptions = {
     CredentialsProvider({
       async authorize(credentials, req) {
         await connectMongoDB();
-
         let existingUser = await User.findOne({
           email: credentials.email,
           password: credentials.password,
