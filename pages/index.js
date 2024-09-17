@@ -8,7 +8,7 @@ import {
   AiOutlineDislike,
   AiOutlineDollarCircle,
   AiOutlineLike,
-} from "react-icons/ai";
+} from "react-icons/ai"; 
 import { toast } from "react-toastify";
 
 export default function Home() {

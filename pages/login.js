@@ -38,10 +38,10 @@ const Login = () => {
       }));
       hasError = true;
     }
-
     if (hasError) {
       return;
     }
+    setError({ email: "", password: "" });
 
     try {
       const data = new FormData();
@@ -53,10 +53,12 @@ const Login = () => {
         type: "loginUser",
         redirect: false,
       });
-      console.log("response =======>", res);
+      console.log("response =======>", res.error);
       if (res.status == 200) {
         toast.success("Successfully Login");
         router.push("/");
+      } else {
+        toast.error(res.error);
       }
     } catch (e) {
       console.log("error ===>", e);
