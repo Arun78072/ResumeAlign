@@ -380,7 +380,7 @@ export default function ViewPost() {
               <div className="mt-10">
                 <h2>Answer</h2>
                 {comments?.map((item, index) => (
-                  <div key={index} className="border rounded-lg p-2">
+                  <div key={index} className="border rounded-lg p-2 my-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 my-1">
                         <Image

@@ -3,9 +3,12 @@ import { signIn, useSession } from "next-auth/react";
 import { FcGoogle } from "react-icons/fc";
 import { useRouter } from "next/router";
 import { toast } from "react-toastify";
+import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 
 const Login = () => {
   const { data: session } = useSession();
+  const [passwordEncrypt, setPasswordEncrypt] = useState(false);
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -114,15 +117,24 @@ const Login = () => {
             className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
           />
           <p className="h-6 text-red-500 ml-2">{error.email}</p>
-          <input
-            type="text"
-            placeholder="Password"
-            value={formData.password}
-            onChange={(e) =>
-              setFormData({ ...formData, password: e.target.value })
-            }
-            className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
-          />
+          <div className="relative">
+            <input
+              type={passwordEncrypt ? "text" : "password"}
+              placeholder="Password"
+              value={formData.password}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
+              className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
+            />
+            <span
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 cursor-pointer"
+              onClick={() => setPasswordEncrypt(!passwordEncrypt)}
+            >
+              {passwordEncrypt ? <IoMdEye /> : <IoMdEyeOff />}
+            </span>
+          </div>
+
           <p className="h-6 text-red-500 ml-2">{error.password}</p>
           <button
             type="submit"

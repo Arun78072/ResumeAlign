@@ -32,7 +32,7 @@ export default function Ask() {
       });
       if (response.status == 200) {
         const data = response.data;
-        setPosts(data.data.reverse());
+        setPosts(data.data);
       } else {
         toast.error("Something went wrong");
       }
@@ -99,7 +99,7 @@ export default function Ask() {
     setLoading(false);
   }, [query]);
 
-  console.log('posts',posts)
+
 
   return (
     <main className="p-3">
