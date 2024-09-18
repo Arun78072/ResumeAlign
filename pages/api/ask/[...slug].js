@@ -208,6 +208,32 @@ export default async function handler(req, res) {
         .status(500)
         .json({ error: "Something went wrong while deleting the Question" });
     }
+  } else if (slug[0] === "search_question") {
+    try {
+      const { search_query } = req.body;
+      const userId = req.user.id;
+      let query = {
+        isDelete: false,
+      };
+
+      if (search_query) {
+        query = {
+          ...query,
+          title: { $regex: search_query, $options: "i" },
+        };
+      }
+      const posts = await Ask.find(query);
+      res.status(200).json({
+        status: 200,
+        message: "Question fetched successfully",
+        data: posts,
+      });
+    } catch (error) {
+      console.error("Error creating Question:", error);
+      res
+        .status(500)
+        .json({ error: "Something went wrong while creating the Question" });
+    }
   } else if (slug[0] === "search_bounty") {
     try {
       const { search_query } = req.body;

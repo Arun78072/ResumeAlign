@@ -8,7 +8,7 @@ import {
   AiOutlineDislike,
   AiOutlineDollarCircle,
   AiOutlineLike,
-} from "react-icons/ai"; 
+} from "react-icons/ai";
 import { toast } from "react-toastify";
 
 export default function Home() {
@@ -69,7 +69,7 @@ export default function Home() {
               {/* Hero image */}
               <div>
                 <Image
-                  src={popularPost?.image}
+                  src={popularPost?.image || ""}
                   alt={popularPost?.title}
                   width={445}
                   height={374}
@@ -94,7 +94,7 @@ export default function Home() {
                       {/* Image */}
                       <div className="mx-auto">
                         <Image
-                          src={item?.image}
+                          src={item?.image || ""}
                           alt={item?.title}
                           width={308}
                           height={374}
@@ -218,10 +218,12 @@ export default function Home() {
                 </div>
                 {/* Image */}
                 <div>
-                  <img
-                    className="hidden flex 2-[506px] h-[318px] object-cover lg:flex"
+                  <Image
                     src="/assets/0008e29291bcbe9e7f44dd8b802451e6.png"
                     alt="indoor pool "
+                    height={318}
+                    width={506}
+                    className="hidden flex 2-[506px] h-[318px] object-cover lg:flex"
                   />
                 </div>
               </div>

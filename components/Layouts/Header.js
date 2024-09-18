@@ -4,6 +4,7 @@ import { IoClose } from "react-icons/io5";
 import Link from "next/link";
 import Loader from "../Loader";
 import { useRouter } from "next/router";
+import Image from "next/image";
 
 export default function Header() {
   const [menuBox, setMenuBox] = useState(false);
@@ -11,7 +12,6 @@ export default function Header() {
   const [profileBox, setProfileBox] = useState(false);
   const { data: session } = useSession();
   const router = useRouter();
-  console.log("session =======>", session);
   return (
     <>
       <Loader loading={loading} />
@@ -141,7 +141,9 @@ export default function Header() {
               Chat
             </Link>
             <Link
-              className="hover:text-gray-600 duration-200" href="/posts/sparks" >
+              className="hover:text-gray-600 duration-200"
+              href="/posts/sparks"
+            >
               Sparks
             </Link>
             <Link className="hover:text-gray-600 duration-200" href="/bounties">
@@ -176,8 +178,11 @@ export default function Header() {
                 }}
               >
                 {session.user.image ? (
-                  <img
+                  <Image
                     src={session.user.image}
+                    alt={session.user.name}
+                    width={50}
+                    height={50}
                     className="w-[50px] rounded-full"
                   />
                 ) : (
@@ -198,8 +203,11 @@ export default function Header() {
                       <IoClose />
                     </button>
                     {session?.user?.image ? (
-                      <img
+                      <Image
                         src={session.user.image}
+                        alt={session.user.name}
+                        width={100}
+                        height={100}
                         className="w-[100px] rounded-full m-auto"
                       />
                     ) : (

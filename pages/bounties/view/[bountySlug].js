@@ -1,25 +1,17 @@
 import Router, { useRouter } from "next/router";
 import { BiDislike, BiLike, BiSolidEdit } from "react-icons/bi";
-import {
-  AiFillDislike,
-  AiFillLike,
-  AiOutlineDislike,
-  AiOutlineDollarCircle,
-} from "react-icons/ai";
+import { AiOutlineDollarCircle } from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { baseUrl, formateDate, nestReplies } from "@/utils";
+import { baseUrl, formateDate } from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
-import { AiOutlineLike } from "react-icons/ai";
-import { FaHeart } from "react-icons/fa";
-import { LuSendHorizonal } from "react-icons/lu";
 import { useSession } from "next-auth/react";
-import CommentBox from "@/components/CommentBox";
 import { RiDeleteBinFill } from "react-icons/ri";
 import ConfirmationBox from "@/components/ConfirmationBox";
 import DialogBox from "@/components/DialogBox";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function ViewBounty() {
   const [bountyData, setBountyData] = useState({});
@@ -50,10 +42,10 @@ export default function ViewBounty() {
     } catch (e) {
       if (e?.response?.data?.error == "User not authenticated") {
         toast.error("User not authenticated");
+        router.push("/");
       } else {
         toast.error("Something went wrong");
       }
-      //   router.push("/");
     } finally {
       setLoading(false);
     }
@@ -155,11 +147,8 @@ export default function ViewBounty() {
       getBountyDetailsApi(bountySlug);
     }
   }, [bountySlug]);
-  // console.log("bountyData ========> ", bountyData);
   return (
     <main>
-      {/* Loader === */}
-      <Loader loading={loading} />
       {/* Confirmation box for delete spark */}
       <ConfirmationBox
         open={confirmationBox}
@@ -199,19 +188,17 @@ export default function ViewBounty() {
           </div>
         </form>
       </DialogBox>
-
-      <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
-        <span className="block text-[20px] bg-gray-400 w-fit ml-auto rounded-md px-2.5 py-1.5 text-black">
-          Status : {bountyData.status == "ACTIVE" ? "Open" : "Close"}
-        </span>
-        <h1 className="font-medium lg:text-6xl text-4xl">
-          {bountyData?.title}
-        </h1>
-        <div>
-          <div className="flex items-center justify-end gap-2 mb-3">
+      {loading ? (
+        <Loader loading={loading} />
+      ) : (
+        <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
+          <div className="flex items-center justify-end gap-2 mb-3 mt-5">
             {bountyData?.user?.image ? (
-              <img
+              <Image
                 src={bountyData?.user?.image}
+                alt={bountyData?.user?.name}
+                width={60}
+                height={60}
                 className="rounded-full w-[60px] h-[60px]"
               />
             ) : (
@@ -225,7 +212,9 @@ export default function ViewBounty() {
               <>
                 <button
                   onClick={() => {
-                    router.push(`/bounties/edit/${bountyData._id}`);
+                    bountyData.sparks.length > 0
+                      ? toast.error("Now you can't update Bounty")
+                      : router.push(`/bounties/edit/${bountyData._id}`);
                   }}
                   className="text-xl"
                 >
@@ -243,81 +232,92 @@ export default function ViewBounty() {
               </>
             )}
 
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 ">
               <AiOutlineDollarCircle /> {bountyData?.amount}
             </span>
+            <span className="block text-[18px] bg-gray-400 rounded-md px-2 py-1 text-black">
+              Status : {bountyData.status == "ACTIVE" ? "Open" : "Close"}
+            </span>
           </div>
-          <div className="removed_default_css"> {bountyData?.description}</div>
-        </div>
 
-        <section className="w-full my-5">
-          <div className="max-w-screen-lg mx-auto min-h-[60vh]">
-            <div className="flex gap-3 items-center mt-5 justify-between">
-              <h3 className="ml-6 text-xl font-medium">
-                Sparks Submitted for this Bounty
-              </h3>
-              <button
-                onClick={() => {
-                  setSubmitSparkBox(true);
-                }}
-                className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
-              >
-                Submit Spark
-              </button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full bg-white mt-5">
-                <thead>
-                  <tr className="">
-                    <th className="text-left py-2 px-4">Title</th>
-                    <th className="text-left py-2 px-4">Votes</th>
-                    <th className="text-left py-2 px-4">Comment</th>
-                    <th className="text-left py-2 px-4">Date Added</th>
-                    {session?.user?.id === bountyData?.user?._id && (
-                      <th className="text-left py-2 px-4">Action</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {bountyData.sparks?.map((row, ix) => (
-                    <tr key={ix} className="border-b">
-                      <td className="text-left py-2 px-4">
-                        <Link href={`/posts/view/${row.spark._id}`}>
-                          {row?.spark.title}
-                        </Link>
-                      </td>
-                      <td className="text-left py-2 px-4">
-                        {row?.spark.voteCount || 0}{" "}
-                      </td>
-                      <td className="text-left py-2 px-4">
-                        {row?.spark.commentCount || 0}
-                      </td>
-                      <td className="text-left py-2 px-4">
-                        {formateDate(row.dateAdded)}
-                      </td>
+          <h1 className="font-medium lg:text-6xl text-4xl my-3">
+            {bountyData?.title}
+          </h1>
+          <span className="block text-right mb-5">
+            Created At : {formateDate(bountyData.createdAt)}
+          </span>
+
+          <div className="removed_default_css"> {bountyData?.description}</div>
+
+          <section className="w-full my-5">
+            <div className="max-w-screen-lg mx-auto min-h-[60vh]">
+              <div className="flex gap-3 items-center mt-5 justify-between">
+                <h3 className="ml-6 text-xl font-medium">
+                  Sparks Submitted for this Bounty
+                </h3>
+                <button
+                  onClick={() => {
+                    setSubmitSparkBox(true);
+                  }}
+                  className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+                >
+                  Submit Spark
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="min-w-full bg-white mt-5">
+                  <thead>
+                    <tr className="">
+                      <th className="text-left py-2 px-4">Title</th>
+                      <th className="text-left py-2 px-4">Votes</th>
+                      <th className="text-left py-2 px-4">Comment</th>
+                      <th className="text-left py-2 px-4">Date Added</th>
                       {session?.user?.id === bountyData?.user?._id && (
-                        <td className="text-left py-2 px-4">
-                          <button
-                            className="bg-gray-400 text-black py-2 px-3 rounded-lg text-base font-medium"
-                            onClick={() => acceptSpark(row.spark._id)}
-                          >
-                            Accept
-                          </button>
-                        </td>
+                        <th className="text-left py-2 px-4">Action</th>
                       )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              {bountyData.sparks?.length == 0 ? (
-                <h1 className="text-center mt-3">No Spark Found</h1>
-              ) : (
-                ""
-              )}
+                  </thead>
+                  <tbody>
+                    {bountyData.sparks?.map((row, ix) => (
+                      <tr key={ix} className="border-b">
+                        <td className="text-left py-2 px-4">
+                          <Link href={`/posts/view/${row.spark._id}`}>
+                            {row?.spark.title}
+                          </Link>
+                        </td>
+                        <td className="text-left py-2 px-4">
+                          {row?.spark.voteCount || 0}{" "}
+                        </td>
+                        <td className="text-left py-2 px-4">
+                          {row?.spark.commentCount || 0}
+                        </td>
+                        <td className="text-left py-2 px-4">
+                          {formateDate(row.dateAdded)}
+                        </td>
+                        {session?.user?.id === bountyData?.user?._id && (
+                          <td className="text-left py-2 px-4">
+                            <button
+                              className="bg-gray-400 text-black py-2 px-3 rounded-lg text-base font-medium"
+                              onClick={() => acceptSpark(row.spark._id)}
+                            >
+                              Accept
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {bountyData.sparks?.length == 0 ? (
+                  <h1 className="text-center mt-3">No Spark Found</h1>
+                ) : (
+                  ""
+                )}
+              </div>
             </div>
-          </div>
+          </section>
         </section>
-      </section>
+      )}
     </main>
   );
 }

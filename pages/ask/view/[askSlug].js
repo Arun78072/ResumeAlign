@@ -20,11 +20,12 @@ import { RiDeleteBinFill } from "react-icons/ri";
 import ConfirmationBox from "@/components/ConfirmationBox";
 import DialogBox from "@/components/DialogBox";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function ViewPost() {
   const [postData, setPostData] = useState({});
   const [loading, setLoading] = useState(false);
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [comments, setComments] = useState([]);
   const [confirmationBox, setConfirmationBox] = useState(false);
   const [buttonDisabled, setButtonDisabled] = useState(false);
@@ -32,6 +33,10 @@ export default function ViewPost() {
   const [tipBox, setTipBox] = useState(false);
   const router = useRouter();
   const { askSlug } = router.query;
+
+  if (status === "unauthenticated") {
+    router.back();
+  }
 
   const getAskQuestionDetailsApi = async (url) => {
     setLoading(true);
@@ -54,10 +59,10 @@ export default function ViewPost() {
     } catch (e) {
       if (e?.response?.data?.error == "User not authenticated") {
         toast.error("User not authenticated");
+        router.push("/");
       } else {
         toast.error("Something went wrong");
       }
-      router.push("/");
     } finally {
       setLoading(false);
     }
@@ -255,11 +260,10 @@ export default function ViewPost() {
     }
   }, [askSlug]);
 
-  console.log("postData", postData);
   return (
     <main>
       {/* Loader === */}
-      <Loader loading={loading} />
+
       {/* Confirmation box for delete spark */}
       <ConfirmationBox
         open={confirmationBox}
@@ -299,92 +303,111 @@ export default function ViewPost() {
           </div>
         </form>
       </DialogBox>
-
-      <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
-        <div>
-          <div className="flex items-center justify-end gap-2 mb-3">
-            <img
-              src={postData?.user?.image}
-              className="rounded-full w-[40px] h-[40px]"
-            />
-            <h4 className="mr-auto">{postData?.user?.name}</h4>
-
-            {session?.user?.id === postData?.user?._id && (
-              <>
-                <button
-                  className="text-red-500 text-xl"
-                  onClick={() => {
-                    setConfirmationBox(true);
-                  }}
-                >
-                  <RiDeleteBinFill />
-                </button>
-              </>
-            )}
-          </div>
-
+      {loading ? (
+        <Loader loading={loading} />
+      ) : (
+        <section className="w-full mt-32 my-5 max-w-screen-lg mx-auto p-4">
           <div>
-            <h1 className="font-medium lg:text-2xl text-4xl">
-              Q: {postData?.title}
-            </h1>
-          </div>
-
-          <div className="mt-4">
-            <h2>Attached Bounty Detail</h2>
-            <Link href={`bounties/view/${postData.bounty?._id}`} className="text-xl">
-              {" "}
-              {postData.bounty?.title}
-            </Link>
-          </div>
-
-          {/* ==============   Comment Section start  ==================== */}
-          <div className="mt-24">
-            <h1 className="my-4">Add Your Answer</h1>
-            <div className="border flex items-center gap-2 rounded-lg pr-2">
-              <input
-                type="text"
-                className="p-2 grow rounded-xl"
-                value={messageString}
-                placeholder="Add Your Answer ... "
-                onChange={(e) => setMessageString(e.target.value)}
-                onKeyDown={(e) => e.key == "Enter" && addCommentApi()}
+            <div className="flex items-center justify-end gap-2 mb-3">
+              <Image
+                src={postData?.user?.image}
+                alt={postData?.user?.name}
+                width={40}
+                height={40}
+                className="rounded-full w-[40px] h-[40px]"
               />
 
-              <button
-                className="text-xl text-[#828282]"
-                onClick={() => {
-                  addCommentApi();
-                }}
-              >
-                <LuSendHorizonal />
-              </button>
+              <h4 className="mr-auto">{postData?.user?.name}</h4>
+
+              {session?.user?.id === postData?.user?._id && (
+                <>
+                  <button
+                    className="text-red-500 text-xl"
+                    onClick={() => {
+                      setConfirmationBox(true);
+                    }}
+                  >
+                    <RiDeleteBinFill />
+                  </button>
+                </>
+              )}
             </div>
 
-            <div className="mt-10">
-              <h2>Answer</h2>
-              {comments?.map((item, index) => (
-                <div key={index} className="border rounded-lg p-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 my-1">
-                      <img
-                        src={item?.user?.image}
-                        className="rounded-full w-[40px] h-[40px]"
-                      />
-                      <h4 className="mr-auto font-bold">{item?.user?.name}</h4>
+            <div>
+              <h1 className="font-medium lg:text-2xl text-4xl">
+                Q: {postData?.title}
+              </h1>
+            </div>
+
+            {postData.bounty?._id ? (
+              <div className="mt-4">
+                <h2>Attached Bounty Detail</h2>
+                <Link
+                  href={`bounties/view/${postData.bounty?._id}`}
+                  className="text-xl"
+                >
+                  {" "}
+                  {postData.bounty?.title}
+                </Link>
+              </div>
+            ) : (
+              ""
+            )}
+
+            {/* ==============   Comment Section start  ==================== */}
+            <div className="mt-24">
+              <h1 className="my-4">Add Your Answer</h1>
+              <div className="border flex items-center gap-2 rounded-lg pr-2">
+                <input
+                  type="text"
+                  className="p-2 grow rounded-xl"
+                  value={messageString}
+                  placeholder="Add Your Answer ... "
+                  onChange={(e) => setMessageString(e.target.value)}
+                  onKeyDown={(e) => e.key == "Enter" && addCommentApi()}
+                />
+
+                <button
+                  className="text-xl text-[#828282]"
+                  onClick={() => {
+                    addCommentApi();
+                  }}
+                >
+                  <LuSendHorizonal />
+                </button>
+              </div>
+
+              <div className="mt-10">
+                <h2>Answer</h2>
+                {comments?.map((item, index) => (
+                  <div key={index} className="border rounded-lg p-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 my-1">
+                        <Image
+                          src={item?.user?.image}
+                          alt={item?.user?.name}
+                          width={40}
+                          height={40}
+                          className="rounded-full w-[40px] h-[40px]"
+                        />
+                        <h4 className="mr-auto font-bold">
+                          {item?.user?.name}
+                        </h4>
+                      </div>
+                      <span className="text-sm font-semibold">
+                        {formatTimeAgo(item.updatedAt)}
+                      </span>
                     </div>
-                    <span className="text-sm font-semibold">
-                      {formatTimeAgo(item.updatedAt)}
-                    </span>
+                    <p>{item?.comment}</p>
                   </div>
-                  <p>{item?.comment}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* ==============   Comment Section end  ==================== */}
-        </div>
-      </section>
+            {/* ==============   Comment Section end  ==================== */}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

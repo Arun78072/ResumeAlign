@@ -5,6 +5,7 @@ import Wallet from "@/components/Profile/Wallet";
 import { baseUrl, copyToClipboard } from "@/utils";
 import axios from "axios";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaRegCopy } from "react-icons/fa";
@@ -54,7 +55,13 @@ export default function Profile() {
           <div className="w-full mt-32 my-5 px-3"></div>
           <div>
             {session?.user?.image ? (
-              <img src={session.user.image} className="w-[100px] rounded-xl" />
+              <Image
+                src={session.user.image}
+                alt={session.user.name}
+                width={100}
+                height={100}
+                className="w-[100px] rounded-xl"
+              />
             ) : (
               <span className="w-[100px] h-[100px] text-3xl  rounded-xl flex items-center justify-center bg-gray-200">
                 {session?.user?.name.charAt(0)}

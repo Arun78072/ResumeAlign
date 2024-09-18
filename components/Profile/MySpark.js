@@ -49,7 +49,7 @@ export default function MySpark() {
                 <div className="grid gap-2.5 w-80 h-[500px]" key={index}>
                   <div className="mx-auto">
                     <Image
-                      src={item?.image}
+                      src={item?.image || ''}
                       alt={item?.title}
                       width={308}
                       height={374}

@@ -3,10 +3,13 @@ import { signIn } from "next-auth/react";
 import { FcGoogle } from "react-icons/fc";
 import { useRouter } from "next/router";
 import { toast } from "react-toastify";
+import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 
 const Registration = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [passwordEncrypt, setPasswordEncrypt] = useState(false);
+
   const [formData, setFormData] = useState({
     email: "",
     name: "",
@@ -57,6 +60,13 @@ const Registration = () => {
 
     if (hasError) {
       return;
+    } else {
+      setError({
+        email: "",
+        name: "",
+        password: "",
+        referralCode: "",
+      });
     }
 
     try {
@@ -65,15 +75,18 @@ const Registration = () => {
         type: "CreateUser",
         redirect: false,
       });
+      console.log("res ====>", res.error.split(" ")[0]);
       if (res.status == 200) {
         toast.success("Successfully create an account");
         router.push("/");
+      } else if (res.error.split(" ")[0] == "E11000") {
+        toast.error("Email already registered");
       }
     } catch (e) {
       console.log("error ===>", e);
     }
   };
-  console.log("error", error);
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
       <div className="bg-gray p-8 rounded-lg shadow-md max-w-sm bg-[#D9D9D9] w-full  my-28">
@@ -101,17 +114,25 @@ const Registration = () => {
             }
             className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
           />
-          <p className="h-6 text-red-500 ml-2">{error.name}</p>
-          <input
-            type="text"
-            placeholder="Password"
-            value={formData.password}
-            onChange={(e) =>
-              setFormData({ ...formData, password: e.target.value })
-            }
-            className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
-          />
-          <p className="h-6 text-red-500 ml-2">{error.name}</p>
+          <p className="h-6 text-red-500 ml-2">{error.email}</p>
+          <div className="relative">
+            <input
+              type={passwordEncrypt ? "text" : "password"}
+              placeholder="Password"
+              value={formData.password}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
+              className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
+            />
+            <span
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 cursor-pointer"
+              onClick={() => setPasswordEncrypt(!passwordEncrypt)}
+            >
+              {passwordEncrypt ? <IoMdEye /> : <IoMdEyeOff />}
+            </span>
+          </div>
+          <p className="h-6 text-red-500 ml-2">{error.password}</p>
           <input
             type="text"
             placeholder="Referal Code"
@@ -121,7 +142,7 @@ const Registration = () => {
             }
             className="w-full p-3 px-2 py-3 w-96  border border-gray-300 rounded-md focus:outline-none placeholder:text-[#828282] border-[#E0E0E0] w-full"
           />
-          <p className="h-6 text-red-500 ml-2">{error.name}</p>
+          <p className="h-6 text-red-500 ml-2">{error.referralCode}</p>
           <button
             type="submit"
             className="w-full px-2 py-3 w-96 py-3 bg-black text-white rounded-md hover:bg-gray-800 transition mb-6"

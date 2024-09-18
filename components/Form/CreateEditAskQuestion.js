@@ -70,7 +70,7 @@ export default function CreateEditAskQuestion({ data, handleClose }) {
         if (activeScreen === "edit_question") {
           router.push(`/ask`);
         } else {
-          handleClose(response.data.bounty);
+          handleClose(response.data.question);
         }
       } else {
         toast.error("Something Went Wrong");
@@ -140,9 +140,7 @@ export default function CreateEditAskQuestion({ data, handleClose }) {
       <Loader loading={loading} />
       <section className="w-full mt-32 my-5">
         <div className="max-w-screen-lg mx-auto">
-          <h1 className="font-semibold ml-6 text-3xl">
-            Create / Edit Asked Question
-          </h1>
+          <h1 className="font-semibold ml-6 text-3xl">Ask Question</h1>
           <div className="flex flex-col md:flex-row gap-6 p-5">
             <div className="flex flex-col w-full" style={{ flex: 1 }}>
               <div className="removed_default_css">

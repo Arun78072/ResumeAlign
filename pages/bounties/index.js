@@ -135,9 +135,9 @@ export default function Bounties() {
                 <thead>
                   <tr className="">
                     <th className="text-left py-2 px-4">Title</th>
-                    <th className="text-left py-2 px-4">Votes</th>
                     <th className="text-left py-2 px-4">Sparks</th>
                     <th className="text-left py-2 px-4">Amount</th>
+                    <th className="text-left py-2 px-4">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -148,14 +148,15 @@ export default function Bounties() {
                           {row.title}
                         </Link>
                       </td>
-                      <td className="text-left py-2 px-4">
-                        {row?.voteCount || 0}{" "}
-                      </td>
+
                       <td className="text-left py-2 px-4">
                         {row?.sparks.length || 0}
                       </td>
                       <td className="text-left py-2 px-4">
                         {row?.amount || 0}
+                      </td>
+                      <td className="text-left py-2 px-4">
+                        {row?.status || ""}
                       </td>
                     </tr>
                   ))}

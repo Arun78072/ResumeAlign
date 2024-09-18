@@ -53,7 +53,6 @@ const Login = () => {
         type: "loginUser",
         redirect: false,
       });
-      console.log("response =======>", res.error);
       if (res.status == 200) {
         toast.success("Successfully Login");
         router.push("/");
@@ -69,7 +68,6 @@ const Login = () => {
     setLoading(true);
     try {
       const res = await signIn("google", { redirect: false });
-      console.log("response =======>", res);
       if (res.status == 200) {
         toast.success("Successfully Login");
         // router.push("/");

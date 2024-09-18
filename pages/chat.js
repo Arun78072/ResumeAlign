@@ -110,7 +110,6 @@ export default function Chat() {
       } else if (response.status == 200) {
         const messageResponse = response.data;
 
-        console.log("messageResponse ==========> ", messageResponse);
 
         await Promise.all(
           messageResponse.map(

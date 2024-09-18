@@ -184,6 +184,9 @@ export default async function handler(req, res) {
         user,
         isDelete: false,
       });
+      if (findBounty.sparks.length > 0) {
+        return res.status(400).json({ error: "Now you can't update Bounty" });
+      }
 
       const newBounty = await Bounty.findOneAndUpdate(
         { _id: id, user, isDelete: false },

@@ -49,7 +49,7 @@ export default function Ask() {
     console.log("value ====>", value);
     try {
       const response = await axios.post(
-        `${baseUrl}/api/post/search_spark`,
+        `${baseUrl}/api/ask/search_question`,
         {
           search_query: value,
         },
@@ -99,6 +99,8 @@ export default function Ask() {
     setLoading(false);
   }, [query]);
 
+  console.log('posts',posts)
+
   return (
     <main className="p-3">
       <Loader loading={loading} />
@@ -132,7 +134,6 @@ export default function Ask() {
             </div>
             <p className="text-red-500 ml-2">{searchError}</p>
             <div className="overflow-x-auto">
-
               <table className="min-w-full bg-white mt-5">
                 <thead>
                   <tr className="">
@@ -143,16 +144,14 @@ export default function Ask() {
                   {posts?.map((row, ix) => (
                     <tr key={ix} className="border-b">
                       <td className="text-left py-2 px-4">
-                        <Link href={`/ask/view/${row?._id}`}>
-                          {row?.title}
-                        </Link>
+                        <Link href={`/ask/view/${row?._id}`}>{row?.title}</Link>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {posts.length == 0 ? (
-                <h1 className="text-center mt-3">No Bounty Found</h1>
+                <h1 className="text-center mt-3">No Record Found</h1>
               ) : (
                 ""
               )}

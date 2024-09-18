@@ -30,7 +30,7 @@ export default function CreateEditBounty({ data, handleClose }) {
       hasError = true;
     }
 
-    if (formData.amount.length < 0) {
+    if (!formData.amount || formData.amount.trim() === "") {
       setError((prevError) => ({
         ...prevError,
         amount: "Amount is required",
@@ -89,8 +89,12 @@ export default function CreateEditBounty({ data, handleClose }) {
       }
       setLoading(false);
     } catch (e) {
+      if (e.response.data.error) {
+        toast.error(e.response.data.error);
+      } else {
+        toast.error("Something Went Wrong");
+      }
       setLoading(false);
-      toast.error("Something Went Wrong");
     }
   };
 
@@ -136,7 +140,7 @@ export default function CreateEditBounty({ data, handleClose }) {
                   className="w-full p-2 rounded-lg block my-2 border border-solid border-black"
                   placeholder="Specify the bounty award"
                 />
-                <p className="text-xs text-red-500">{error.title}</p>
+                <p className="text-xs text-red-500">{error.amount}</p>
               </div>
 
               <div className="removed_default_css">
