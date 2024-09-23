@@ -40,9 +40,13 @@ export default function ViewBounty() {
         toast.error("Something went wrong");
       }
     } catch (e) {
+      console.log("eee ==>", e?.response?.data);
       if (e?.response?.data?.error == "User not authenticated") {
         toast.error("User not authenticated");
         router.push("/");
+      } else if (e?.response?.data?.error == "Bounty Not Available") {
+        toast.error("Invalid Bounty");
+        router.push("/bounties");
       } else {
         toast.error("Something went wrong");
       }
@@ -252,17 +256,26 @@ export default function ViewBounty() {
           <section className="w-full my-5">
             <div className="max-w-screen-lg mx-auto min-h-[60vh]">
               <div className="flex gap-3 items-center mt-5 justify-between">
-                <h3 className="ml-6 text-xl font-medium">
-                  Sparks Submitted for this Bounty
-                </h3>
-                <button
-                  onClick={() => {
-                    setSubmitSparkBox(true);
-                  }}
-                  className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
-                >
-                  Submit Spark
-                </button>
+                {bountyData.status == "ACTIVE" ? (
+                  <>
+                    {" "}
+                    <h3 className="ml-6 text-xl font-medium">
+                      Sparks Submitted for this Bounty
+                    </h3>
+                    <button
+                      onClick={() => {
+                        setSubmitSparkBox(true);
+                      }}
+                      className="mt-auto w-fit py-2 px-4 font-medium text-sm border rounded-[8px] text-white bg-black hover:bg-gray-800 lg:text-medium"
+                    >
+                      Submit Spark
+                    </button>
+                  </>
+                ) : (
+                  <h3 className="ml-6 text-xl font-medium">
+                    Submitted Sparks List
+                  </h3>
+                )}
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full bg-white mt-5">
@@ -272,9 +285,10 @@ export default function ViewBounty() {
                       <th className="text-left py-2 px-4">Votes</th>
                       <th className="text-left py-2 px-4">Comment</th>
                       <th className="text-left py-2 px-4">Date Added</th>
-                      {session?.user?.id === bountyData?.user?._id && (
-                        <th className="text-left py-2 px-4">Action</th>
-                      )}
+                      {session?.user?.id === bountyData?.user?._id &&
+                        bountyData.status == "ACTIVE" && (
+                          <th className="text-left py-2 px-4">Action</th>
+                        )}
                     </tr>
                   </thead>
                   <tbody>
@@ -285,6 +299,7 @@ export default function ViewBounty() {
                             {row?.spark.title}
                           </Link>
                         </td>
+
                         <td className="text-left py-2 px-4">
                           {row?.spark.voteCount || 0}{" "}
                         </td>
@@ -294,16 +309,17 @@ export default function ViewBounty() {
                         <td className="text-left py-2 px-4">
                           {formateDate(row.dateAdded)}
                         </td>
-                        {session?.user?.id === bountyData?.user?._id && (
-                          <td className="text-left py-2 px-4">
-                            <button
-                              className="bg-gray-400 text-black py-2 px-3 rounded-lg text-base font-medium"
-                              onClick={() => acceptSpark(row.spark._id)}
-                            >
-                              Accept
-                            </button>
-                          </td>
-                        )}
+                        {session?.user?.id === bountyData?.user?._id &&
+                          bountyData.status == "ACTIVE" && (
+                            <td className="text-left py-2 px-4">
+                              <button
+                                className="bg-gray-400 text-black py-2 px-3 rounded-lg text-base font-medium"
+                                onClick={() => acceptSpark(row.spark._id)}
+                              >
+                                Accept
+                              </button>
+                            </td>
+                          )}
                       </tr>
                     ))}
                   </tbody>

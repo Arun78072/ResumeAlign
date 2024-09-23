@@ -19,11 +19,14 @@ export default function Home() {
   const getAllPosts = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseUrl}/api/post/all_spark`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await axios.get(
+        `${baseUrl}/api/post/all_spark?type=popular`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
       if (response.status == 200) {
         const data = response.data.data;
         const [firstPost, ...restPosts] = data;
@@ -84,7 +87,9 @@ export default function Home() {
             <div className="max-w-screen-lg mx-auto mt-8">
               {/* Topic */}
               <div className="flex justify-center items-center lg:justify-between">
-                <h2 className="font-medium text-3xl text-center">All Sparks</h2>
+                <h2 className="font-medium text-3xl text-center">
+                  Popular Sparks
+                </h2>
               </div>
               {/* Articles */}
               <div className="grid place-items-center py-3 md:grid-cols-2 lg:pt-8 lg:grid-cols-3">

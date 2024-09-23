@@ -144,7 +144,7 @@ export default function CreateEditAskQuestion({ data, handleClose }) {
           <div className="flex flex-col md:flex-row gap-6 p-5">
             <div className="flex flex-col w-full" style={{ flex: 1 }}>
               <div className="removed_default_css">
-                <label>Ask *</label>
+                <label>Description *</label>
                 <textarea
                   rows="6"
                   value={formData.title}

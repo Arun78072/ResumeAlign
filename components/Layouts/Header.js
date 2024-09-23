@@ -155,19 +155,6 @@ export default function Header() {
             <Link className="hover:text-gray-600 duration-200" href="/about">
               About
             </Link>
-
-            {session ? (
-              <>
-                <Link
-                  className="hover:text-gray-600 duration-200"
-                  href="/profile"
-                >
-                  Profile
-                </Link>
-              </>
-            ) : (
-              <></>
-            )}
           </div>
 
           {session ? (
@@ -216,7 +203,13 @@ export default function Header() {
                       </span>
                     )}
 
-                    <p className="text-center my-3"> {session.user.name} </p>
+                    <p className="text-center mt-1"> {session.user.name} </p>
+                    <Link
+                      className="hover:text-gray-600 duration-200 text-center block  my-3"
+                      href="/profile"
+                    >
+                      Profile Page
+                    </Link>
                     <button
                       onClick={() => signOut({ callbackUrl: "/" })}
                       className="text-base w-full text-center font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5  hover:bg-gray-800"

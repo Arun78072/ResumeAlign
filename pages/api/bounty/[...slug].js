@@ -41,8 +41,11 @@ export default async function handler(req, res) {
         isDelete: false,
       }).populate("sparks.spark");
 
-      if (!bounty._id) {
-        res.status(404).json({ error: "Invalid Spark Id" });
+      if (!bounty?._id) {
+        return res.status(404).json({ error: "Bounty Not Available" });
+      }
+      if (bounty.status === "INACTIVE" && String(bounty.user) != userId) {
+        return res.status(404).json({ error: "Bounty Not Available" });
       }
       const userData = await User.findOne({ _id: bounty.user });
       res.status(200).json({

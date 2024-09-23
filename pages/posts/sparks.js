@@ -11,7 +11,6 @@ import CreateEditSpark from "@/components/Form/CreateEditSpark";
 import { useRouter } from "next/router";
 
 export default function AllSparks() {
-
   const [searchQuery, setSearchQuery] = useState(undefined);
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
@@ -27,7 +26,7 @@ export default function AllSparks() {
 
   const getPosts = async () => {
     try {
-      const response = await axios.get(`${baseUrl}/api/post/all_spark`, {
+      const response = await axios.get(`${baseUrl}/api/post/all_spark?type=all`, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -150,7 +149,7 @@ export default function AllSparks() {
                         <Link href={`/posts/view/${row._id}`}>{row.title}</Link>
                       </td>
                       <td className="text-left py-2 px-4">
-                        {row?.voteCount || 0}{" "}
+                        {row?.likeCount || 0}{" "}
                       </td>
                       <td className="text-left py-2 px-4">
                         {row?.commentCount || 0}

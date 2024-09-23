@@ -100,10 +100,30 @@ export default async function handler(req, res) {
         .json({ error: "Something went wrong while fetching topics" });
     }
   } else if (slug[0] === "all_spark") {
+    const { type } = req.query;
     try {
-      const posts = await Post.find({ deleted: false, status: "PUBLIC" }).sort({
-        likeCount: -1,
-      });
+      let posts;
+      if (type === "popular") {
+        // Get top 12 popular posts
+        posts = await Post.find({
+          deleted: false,
+          status: "PUBLIC",
+        })
+          .sort({
+            likeCount: -1, // Use -1 for descending order (most popular first)
+          })
+          .limit(13);
+      } else {
+        // Get all public posts
+        posts = await Post.find({
+          deleted: false,
+          status: "PUBLIC",
+        }).sort({
+          likeCount: -1, // Same sorting for other types
+        });
+      }
+
+      // Send the response
       res.status(200).json({
         status: 200,
         message: "Topics fetched successfully",
@@ -239,6 +259,7 @@ export default async function handler(req, res) {
           return res.status(404).json({ error: "No Record Found" });
         }
         const updateField = type === "Like" ? "likeCount" : "disLikeCount";
+        console.log("updateField", updateField);
         await Post.findOneAndUpdate(
           { _id: id },
           { $inc: { [updateField]: 1 } }
