@@ -51,7 +51,7 @@ export default function MyBounty() {
                 >
                   <Link href={`/bounties/view/${item?._id}`}>
                     <h3 className="text-xl">{item?.title}</h3>
-                    <p>{item?.description}</p>
+                    <p className="line-clamp-4">{item?.description}</p>
                     <div className="flex gap-2 mt-2">
                       <h3>Total Sparks : {item?.sparks.length}</h3>{" "}
                       <span className="">

@@ -1,13 +1,12 @@
-import { CiFilter } from "react-icons/ci";
 import { useEffect, useState } from "react";
-import { baseUrl } from "@/utils";
+import { baseUrl, formateDate } from "@/utils";
 import axios from "axios";
 import { toast } from "react-toastify";
-import Link from "next/link";
 import Loader from "@/components/Loader";
-import CreateEditBounty from "@/components/Form/CreateEditBounty";
 import { useRouter } from "next/router";
 import CreateEditAskQuestion from "@/components/Form/CreateEditAskQuestion";
+import Image from "next/image";
+import { FaReplyAll } from "react-icons/fa";
 
 export default function Ask() {
   const [searchQuery, setSearchQuery] = useState(undefined);
@@ -99,8 +98,6 @@ export default function Ask() {
     setLoading(false);
   }, [query]);
 
-
-
   return (
     <main className="p-3">
       <Loader loading={loading} />
@@ -134,7 +131,46 @@ export default function Ask() {
             </div>
             <p className="text-red-500 ml-2">{searchError}</p>
             <div className="overflow-x-auto">
-              <table className="min-w-full bg-white mt-5">
+              {posts.map((item) => {
+                return (
+                  <div className="grow border p-2 rounded-lg my-2">
+                    <div className=" flex items-center gap-2 justify-end">
+                      {item?.user?.image ? (
+                        <Image
+                          src={item.user.image}
+                          alt={item.user.name}
+                          width={40}
+                          height={40}
+                          className=" rounded-full "
+                        />
+                      ) : (
+                        <span className="w-[100px] h-[100px] text-3xl  rounded-xl flex items-center justify-center bg-gray-200 ">
+                          {item?.user?.name.charAt(0)}
+                        </span>
+                      )}
+                      <h3 className="mr-auto">{item.user.name}</h3>
+                      <h3>{formateDate(item.createdAt)}</h3>|
+                      <span>
+                        <FaReplyAll />
+                      </span>
+                      <h3>{item.answerCount}</h3>
+                    </div>
+
+                    {/* <div className="flex items-center gap-1 justify-end">
+                      <h3>{item.user.name}</h3>|
+                      <h3>{formateDate(item.createdAt)}</h3>|
+                      <span>
+                        <FaReplyAll />
+                      </span>
+                      <h3>{item.answerCount}</h3>
+                    </div> */}
+
+                    <p className="mt-2"> {item?.title}</p>
+                  </div>
+                );
+              })}
+
+              {/* <table className="min-w-full bg-white mt-5">
                 <thead>
                   <tr className="">
                     <th className="text-left py-2 px-4">Title</th>
@@ -149,7 +185,8 @@ export default function Ask() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table> */}
+
               {posts.length == 0 ? (
                 <h1 className="text-center mt-3">No Record Found</h1>
               ) : (

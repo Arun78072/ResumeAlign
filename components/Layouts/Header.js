@@ -42,7 +42,7 @@ export default function Header() {
                     fill="url(#paint0_linear_2_18)"
                   />
                 </svg>
-                <div>Blog</div>
+                <div>Spark</div>
               </Link>
               <div id="closeBtn" className="" onClick={() => setMenuBox(false)}>
                 <svg
@@ -78,28 +78,41 @@ export default function Header() {
                 Sparks
               </Link>
 
-              {session ? (
-                <>
-                  <Link className="p-8 border-b" href="/bounties">
-                    Bounties
-                  </Link>
-                </>
-              ) : (
-                ""
-              )}
-            </div>
-            <div className="p-8">
-              <button
-                onClick={() => {
-                  // setLoading(true);
-                  // signIn("google");
-                  router.push("/login");
-                }}
-                className="text-lg font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5"
+              <Link
+                className="p-8 border-b"
+                href="/bounties"
+                onClick={() => setMenuBox(false)}
               >
-                Sign In
-              </button>
+                Bounties
+              </Link>
+              <Link
+                className="p-8 border-b"
+                href="/ask"
+                onClick={() => setMenuBox(false)}
+              >
+                Ask
+              </Link>
+              <Link
+                className="p-8 border-b"
+                href="/about"
+                onClick={() => setMenuBox(false)}
+              >
+                About
+              </Link>
             </div>
+            {!session && (
+              <div className="p-8">
+                <button
+                  onClick={() => {
+                    setMenuBox(false);
+                    router.push("/login");
+                  }}
+                  className="text-lg font-medium border rounded-3xl text-white bg-black py-2.5 px-3.5"
+                >
+                  Sign In
+                </button>
+              </div>
+            )}
           </div>
         </div>
         {/* Navigation */}
@@ -133,7 +146,7 @@ export default function Header() {
                 </linearGradient>
               </defs>
             </svg>
-            <div className="text-lg font-medium">Blog</div>
+            <div className="text-lg font-medium">Spark</div>
           </Link>
           {/* Links */}
           <div className="flex-1 flex justify-center items-center gap-2.5 hidden text-base lg:flex">
@@ -207,6 +220,7 @@ export default function Header() {
                     <Link
                       className="hover:text-gray-600 duration-200 text-center block  my-3"
                       href="/profile"
+                      onClick={() => setProfileBox(false)}
                     >
                       Profile Page
                     </Link>

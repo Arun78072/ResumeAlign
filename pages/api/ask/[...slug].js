@@ -68,7 +68,9 @@ export default async function handler(req, res) {
     }
   } else if (slug[0] === "all_question") {
     try {
-      const questions = await Ask.find({ isDelete: false, status: "ACTIVE" }).sort({ createdAt: 1 });;
+      const questions = await Ask.find({ isDelete: false, status: "ACTIVE" })
+        .populate("user")
+        .sort({ createdAt: 1 });
       res.status(200).json({
         status: 200,
         message: "Questions fetched successfully",

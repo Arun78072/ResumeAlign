@@ -102,10 +102,10 @@ export default function ViewBounty() {
         }
       );
       if (response.status == 200) {
-        // setBountyData({
-        //   ...bountyData,
-        //   sparks: [...bountyData.sparks, response.data.data],
-        // });
+        setBountyData({
+          ...bountyData,
+          status: "INACTIVE",
+        });
         toast.success("Successfully submit spark");
         setSubmitSparkBox(false);
       }
