@@ -132,9 +132,9 @@ export default function Ask() {
             </div>
             <p className="text-red-500 ml-2">{searchError}</p>
             <div className="overflow-x-auto">
-              {posts.map((item) => {
+              {posts.map((item, ix) => {
                 return (
-                  <div className="grow border p-2 rounded-lg my-2">
+                  <div className="grow border p-2 rounded-lg my-2" key={ix}>
                     <div className=" flex items-center gap-2 justify-end">
                       {item?.user?.image ? (
                         <Image
