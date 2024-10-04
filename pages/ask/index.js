@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import CreateEditAskQuestion from "@/components/Form/CreateEditAskQuestion";
 import Image from "next/image";
 import { FaReplyAll } from "react-icons/fa";
+import Link from "next/link";
 
 export default function Ask() {
   const [searchQuery, setSearchQuery] = useState(undefined);
@@ -165,7 +166,11 @@ export default function Ask() {
                       <h3>{item.answerCount}</h3>
                     </div> */}
 
-                    <p className="mt-2"> {item?.title}</p>
+                    <Link href={`/ask/view/${item?._id}`} className="mt-2">
+                      {item?.title}
+                    </Link>
+
+                    {/* <p > {item?.title}</p> */}
                   </div>
                 );
               })}

@@ -8,7 +8,13 @@ import {
 } from "react-icons/ai";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { baseUrl, copyToClipboard, formatTimeAgo, nestReplies } from "@/utils";
+import {
+  baseUrl,
+  copyToClipboard,
+  formateDate,
+  formatTimeAgo,
+  nestReplies,
+} from "@/utils";
 import axios from "axios";
 import Loader from "@/components/Loader";
 import { AiOutlineLike } from "react-icons/ai";
@@ -340,22 +346,25 @@ export default function ViewPost() {
             </div>
 
             {postData.bounty?._id ? (
-              <div className="mt-4">
+              <div className="mt-24">
                 <h2>Attached Bounty Detail</h2>
-                <Link
-                  href={`bounties/view/${postData.bounty?._id}`}
-                  className="text-xl"
-                >
-                  {" "}
-                  {postData.bounty?.title}
-                </Link>
+
+                <div className="border rounded-lg p-2 my-3">
+                  <Link
+                    href={`/bounties/view/${postData.bounty?._id}`}
+                    className="text-xl"
+                  >
+                    Title : {postData.bounty?.title}
+                  </Link>
+                  <p>Created At : {formateDate(postData.bounty.createdAt)}</p>
+                </div>
               </div>
             ) : (
               ""
             )}
 
             {/* ==============   Comment Section start  ==================== */}
-            <div className="mt-24">
+            <div className="mt-10">
               <h1 className="my-4">Add Your Answer</h1>
               <div className="border flex items-center gap-2 rounded-lg pr-2">
                 <input
