@@ -149,7 +149,7 @@ export default function Ask() {
                           {item?.user?.name.charAt(0)}
                         </span>
                       )}
-                      <h3 className="mr-auto">{item.user.name}</h3>
+                      <h3 className="mr-auto">{item.user?.name}</h3>
                       <h3>{formateDate(item.createdAt)}</h3>|
                       <span>
                         <FaReplyAll />

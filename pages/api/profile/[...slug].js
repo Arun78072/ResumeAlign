@@ -7,7 +7,8 @@ export default async function handler(req, res) {
   await connectMongoDB();
   const { slug } = req.query;
   if (slug[0] === "user_detail") {
-    try {
+    console.log('req.user====>',req.user)
+    try { 
       if (!req.user || !req.user.id) {
         return res.status(401).json({ error: "User not authenticated" });
       }
