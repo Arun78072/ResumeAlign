@@ -13,8 +13,9 @@
 } */
 
 body {
-  color: rgb(var(--foreground-rgb));
+  color: #ECECEC;
   font-weight: 500;
+  background-color: #201F1F;
 }
 
 @layer utilities {
@@ -129,21 +130,18 @@ body {
   }
 }
 
-a.jodit-status-bar-link {
-  display: none;
-}
 
 /* ===================  Style Scroll bar  ======================= */
 
 .style_scroll::-webkit-scrollbar {
   width: 0px;
 }
-
-/* .removed_default_css ul {
-  list-style-type: disc;
-  margin: 1em 0;
-  padding: 0 0 0 40px;
-} */
+.primary_button{
+  background-color: #319455;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
 
 @tailwind base;
 @tailwind components;

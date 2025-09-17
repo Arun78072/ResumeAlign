@@ -11,9 +11,7 @@ const poppins = Poppins({
 export default function Layout({ children }) {
   return (
     <div className={poppins.className}>
-      <Header />
-      <div className=""> {children}</div>
-      <Footer />
+      <div className="h-full"> {children}</div>
     </div>
   );
 }
