@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     try {
    
       const { originalResume, sampleResume } = req.body;
-      console.log('sampleResume ====>')
+      
      
       res.status(200).json({  
         status: 200,
